@@ -25,7 +25,7 @@ Built with Next.js, Tailwind CSS, and Supabase, the project prioritizes privacy,
 - Open Food Facts API
 - Vercel
 
-## 🚀 Local Development
+## Local Development
 
 Clone the repository:
 
@@ -34,6 +34,6 @@ git clone https://github.com/mmauriciocabanillas/Nutriapp.git
 ```
 
 
-## 📄 License
+## License
 
 MIT License
