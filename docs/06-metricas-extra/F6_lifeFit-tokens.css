@@ -1,0 +1,191 @@
+/* ============================================================
+   lifeFit-tokens.css — Fase 6: Métricas Reales Extra
+   Adjuntar o fusionar con el archivo global de tokens LifeFit.
+   ============================================================ */
+
+:root {
+
+  /* ─────────────────────────────────────────
+     WEIGHT PROGRESS CARD
+     ───────────────────────────────────────── */
+
+  --weight-card-bg:              var(--color-surface, #FFFFFF);
+  --weight-card-border:          var(--color-border, #E5E7EB);
+  --weight-card-border-radius:   var(--radius-lg, 16px);
+  --weight-card-padding:         16px;
+  --weight-card-shadow:          0 1px 4px rgba(0, 0, 0, 0.06);
+
+  /* Valor principal de diferencia */
+  --weight-delta-positive:       #F59E0B;   /* ganancia — amber */
+  --weight-delta-negative:       var(--color-primary, #22C55E); /* pérdida — verde (objetivo) */
+  --weight-delta-neutral:        var(--color-text-muted, #9CA3AF);
+
+  /* Sparkline */
+  --weight-sparkline-color:      var(--color-primary, #22C55E);
+  --weight-sparkline-area:       rgba(34, 197, 94, 0.10);
+  --weight-sparkline-dot-size:   5px;
+  --weight-sparkline-dot-active: 7px;
+  --weight-sparkline-height:     48px;
+  --weight-sparkline-stroke:     2px;
+
+  /* Entrada de registro en lista */
+  --weight-entry-bg:             var(--color-surface, #FFFFFF);
+  --weight-entry-border:         var(--color-border, #E5E7EB);
+  --weight-entry-radius:         var(--radius-md, 10px);
+  --weight-entry-padding:        10px 14px;
+
+  /* Chip de peso en profile */
+  --weight-chip-bg:              var(--color-surface-muted, #F3F4F6);
+  --weight-chip-radius:          var(--radius-pill, 999px);
+  --weight-chip-padding:         4px 12px;
+  --weight-chip-font-size:       var(--font-size-sm, 13px);
+  --weight-chip-color:           var(--color-text-secondary, #6B7280);
+
+
+  /* ─────────────────────────────────────────
+     BMI CARD / CHIP
+     ───────────────────────────────────────── */
+
+  --bmi-card-bg:                 var(--color-surface, #FFFFFF);
+  --bmi-card-border-radius:      var(--radius-lg, 16px);
+  --bmi-card-padding:            16px;
+  --bmi-card-shadow:             0 1px 4px rgba(0, 0, 0, 0.06);
+
+  /* Valor numérico BMI */
+  --bmi-value-font-size:         var(--font-size-2xl, 32px);
+  --bmi-value-font-weight:       700;
+  --bmi-value-color:             var(--color-text-primary, #111827);
+
+  /* Barra de rangos */
+  --bmi-bar-height:              8px;
+  --bmi-bar-radius:              4px;
+  --bmi-bar-gap:                 2px;
+
+  /* Colores por rango — NO usar para diagnóstico, solo visual */
+  --color-bmi-low:               #60A5FA;   /* < 18.5 — azul suave */
+  --color-bmi-normal:            #22C55E;   /* 18.5–24.9 — verde (= primary) */
+  --color-bmi-high:              #FBBF24;   /* 25–29.9 — amarillo */
+  --color-bmi-very-high:         #F87171;   /* ≥ 30 — rojo suave */
+
+  /* Indicador posición en barra */
+  --bmi-indicator-size:          14px;
+  --bmi-indicator-border:        2px solid #FFFFFF;
+  --bmi-indicator-shadow:        0 1px 4px rgba(0,0,0,0.20);
+
+  /* Labels bajo barra */
+  --bmi-label-font-size:         var(--font-size-xs, 11px);
+  --bmi-label-color:             var(--color-text-muted, #9CA3AF);
+
+  /* Footer note */
+  --bmi-note-font-size:          var(--font-size-xs, 11px);
+  --bmi-note-color:              var(--color-text-muted, #9CA3AF);
+
+  /* Chip inline */
+  --bmi-chip-bg:                 var(--color-surface-muted, #F3F4F6);
+  --bmi-chip-radius:             var(--radius-pill, 999px);
+  --bmi-chip-padding:            4px 12px;
+  --bmi-chip-font-size:          var(--font-size-sm, 13px);
+
+
+  /* ─────────────────────────────────────────
+     CALENDAR DAY STATES — CUMPLIMIENTO
+     ───────────────────────────────────────── */
+
+  /* Átomo: ComplianceDayDot */
+  --compliance-dot-size:         36px;       /* dashboard strip */
+  --compliance-dot-size-sm:      28px;       /* calendar mensual */
+  --compliance-dot-radius:       50%;
+  --compliance-dot-border-width: 2px;
+
+  /* Estado: Vacío */
+  --compliance-empty-bg:         transparent;
+  --compliance-empty-border:     var(--color-border, #E5E7EB);
+  --compliance-empty-color:      var(--color-text-muted, #9CA3AF);
+
+  /* Estado: Parcial */
+  --color-compliance-partial:    #FBBF24;   /* amber */
+  --compliance-partial-bg:       rgba(251, 191, 36, 0.15);
+  --compliance-partial-border:   #FBBF24;
+  --compliance-partial-color:    #92400E;
+
+  /* Estado: Completo */
+  --color-compliance-full:       var(--color-primary, #22C55E);
+  --compliance-full-bg:          rgba(34, 197, 94, 0.15);
+  --compliance-full-border:      var(--color-primary, #22C55E);
+  --compliance-full-color:       #14532D;
+
+  /* Checkmark dentro del dot */
+  --compliance-check-size:       14px;
+  --compliance-check-color-full: var(--color-primary, #22C55E);
+  --compliance-check-color-partial: #FBBF24;
+
+  /* Día de hoy: anillo extra */
+  --compliance-today-ring:       2px solid var(--color-primary, #22C55E);
+  --compliance-today-ring-offset: 2px;
+
+  /* Día futuro */
+  --compliance-future-bg:        var(--color-surface-muted, #F9FAFB);
+  --compliance-future-color:     var(--color-border, #E5E7EB);
+  --compliance-future-opacity:   0.4;
+
+
+  /* ─────────────────────────────────────────
+     WEEKLY GRID — VISTA SEMANAL
+     ───────────────────────────────────────── */
+
+  --week-grid-gap:               8px;
+  --week-grid-label-font-size:   var(--font-size-xs, 11px);
+  --week-grid-label-color:       var(--color-text-muted, #9CA3AF);
+  --week-grid-summary-font-size: var(--font-size-sm, 13px);
+  --week-grid-summary-color:     var(--color-text-secondary, #6B7280);
+
+  /* Selector de semana (pill tabs) */
+  --week-selector-bg:            var(--color-surface-muted, #F3F4F6);
+  --week-selector-active-bg:     var(--color-primary, #22C55E);
+  --week-selector-active-color:  #FFFFFF;
+  --week-selector-radius:        var(--radius-pill, 999px);
+  --week-selector-padding:       6px 16px;
+  --week-selector-font-size:     var(--font-size-sm, 13px);
+
+
+  /* ─────────────────────────────────────────
+     MONTHLY CALENDAR GRID — VISTA MENSUAL
+     ───────────────────────────────────────── */
+
+  --cal-grid-gap:                4px;
+  --cal-cell-radius:             var(--radius-sm, 6px);
+  --cal-header-font-size:        var(--font-size-base, 15px);
+  --cal-header-font-weight:      600;
+  --cal-header-color:            var(--color-text-primary, #111827);
+
+  /* Días de mes previo/siguiente */
+  --cal-out-of-month-opacity:    0.25;
+  --cal-out-of-month-pointer:    none;
+
+  /* Nav arrows */
+  --cal-nav-size:                32px;
+  --cal-nav-bg:                  var(--color-surface-muted, #F3F4F6);
+  --cal-nav-radius:              var(--radius-full, 50%);
+  --cal-nav-color:               var(--color-text-primary, #111827);
+
+  /* Leyenda */
+  --cal-legend-gap:              12px;
+  --cal-legend-dot-size:         10px;
+  --cal-legend-font-size:        var(--font-size-xs, 11px);
+  --cal-legend-color:            var(--color-text-muted, #9CA3AF);
+
+
+  /* ─────────────────────────────────────────
+     PROGRESS INDICATORS GENERALES
+     ───────────────────────────────────────── */
+
+  /* Barra de progreso lineal (usada en WeightExpanded si aplica) */
+  --progress-bar-height:         6px;
+  --progress-bar-bg:             var(--color-surface-muted, #F3F4F6);
+  --progress-bar-radius:         3px;
+  --progress-bar-fill:           var(--color-primary, #22C55E);
+
+  /* Animación de transición */
+  --progress-transition:         width 0.4s ease;
+
+}

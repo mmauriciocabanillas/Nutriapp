@@ -4,55 +4,137 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SettingsForm } from "@/components/forms/SettingsForm";
 import { getSettings } from "@/db/queries/settings";
+import { getProfile } from "@/db/queries/profile";
 import { PushSettingsToggle } from "@/components/push/PushNotificationManager";
-import type { UserSettings } from "@/db/types";
+import { BMIChip } from "@/components/metrics/BMIChip";
+import type { UserProfile, UserSettings } from "@/db/types";
 
 export default function SettingsPage() {
   const router = useRouter();
   const [settings, setSettings] = useState<UserSettings | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getSettings()
-      .then(setSettings)
+    Promise.all([getSettings(), getProfile()])
+      .then(([nextSettings, nextProfile]) => {
+        setSettings(nextSettings);
+        setProfile(nextProfile);
+      })
       .catch((err) => setError(err.message));
   }, []);
 
   return (
-    <div className="min-h-dvh px-5 py-8">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-8">
-        <button
-          onClick={() => router.back()}
-          className="w-9 h-9 flex items-center justify-center rounded-input bg-surface-raised border border-surface-border text-ink-secondary hover:text-ink-primary transition-colors"
-          aria-label="Volver"
-        >
-          ←
-        </button>
+    <div className="settings-page">
+      <header className="settings-header">
+        <button onClick={() => router.back()} aria-label="Volver">←</button>
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Configuración</h1>
-          <p className="text-xs text-ink-muted">Unidades, macros y límites</p>
+          <p>Ajustes</p>
+          <h1>Configuración</h1>
         </div>
-      </div>
+      </header>
 
-      {/* Content */}
       {error ? (
-        <div className="rounded-card border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
-          Error cargando configuración: {error}
-        </div>
+        <div className="settings-error">Error cargando configuración: {error}</div>
       ) : settings ? (
-        <div className="space-y-4">
+        <div className="settings-content">
+          {profile && (
+            <BMIChip weightKg={profile.weightKg} heightCm={profile.heightCm} />
+          )}
           <SettingsForm initialSettings={settings} />
-          <section className="rounded-card border border-surface-border bg-surface-raised p-4">
-            <h2 className="mb-3 text-sm font-semibold text-ink-primary">Notificaciones</h2>
+          <section className="settings-extra">
+            <h2>Notificaciones</h2>
             <PushSettingsToggle />
           </section>
+          <button className="export-link" onClick={() => router.push("/settings/export")}>
+            Exportar datos →
+          </button>
         </div>
       ) : (
-        <div className="flex items-center justify-center h-32">
-          <div className="h-6 w-6 rounded-full border-2 border-accent border-t-transparent animate-spin" />
+        <div className="settings-loading">
+          <div />
         </div>
       )}
+
+      <style jsx>{`
+        .settings-page {
+          min-height: 100%;
+          padding: 1.25rem;
+          background: var(--color-surface);
+          color: var(--color-text-primary);
+        }
+        .settings-header {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 20px;
+        }
+        .settings-header button {
+          width: 36px;
+          height: 36px;
+          border: 1px solid var(--color-surface-3);
+          border-radius: 9999px;
+          background: var(--color-surface-2);
+        }
+        .settings-header p {
+          margin: 0 0 3px;
+          color: var(--color-text-secondary);
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: .12em;
+          text-transform: uppercase;
+        }
+        .settings-header h1 {
+          margin: 0;
+          font-size: 1.5rem;
+          font-weight: 700;
+        }
+        .settings-content {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
+        .settings-extra {
+          border-radius: 1rem;
+          background: var(--color-surface-2);
+          padding: 1rem;
+        }
+        .settings-extra h2 {
+          margin: 0 0 12px;
+          font-size: 14px;
+          font-weight: 600;
+        }
+        .export-link {
+          border: 0;
+          border-radius: 9999px;
+          background: var(--color-nav-bg);
+          color: #fff;
+          padding: 0.9rem 1rem;
+          font-weight: 600;
+        }
+        .settings-error {
+          border-radius: 1rem;
+          background: #fef2f2;
+          color: #dc2626;
+          padding: 1rem;
+          font-size: .875rem;
+        }
+        .settings-loading {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          height: 8rem;
+        }
+        .settings-loading div {
+          width: 1.5rem;
+          height: 1.5rem;
+          border-radius: 9999px;
+          border: 2px solid var(--color-surface-3);
+          border-top-color: var(--color-primary);
+          animation: spin .7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+      `}</style>
     </div>
   );
 }

@@ -1,0 +1,138 @@
+/* ============================================
+   lifeFit-tokens.css — Fase 5
+   Analytics / Settings / Export
+   ============================================ */
+
+/* --- Report Cards --- */
+--report-card-bg: #FFFFFF;
+--report-card-radius: 16px;
+--report-card-padding: 20px;
+--report-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+--report-card-border: 1px solid #F0F0F0;
+
+--report-stat-value-size: 28px;
+--report-stat-value-weight: 700;
+--report-stat-value-color: #1A1A2E;
+--report-stat-label-size: 12px;
+--report-stat-label-color: #6B7280;
+
+/* --- Chart Containers --- */
+--chart-container-bg: #F7FBF7;
+--chart-container-radius: 16px;
+--chart-container-padding: 16px;
+--chart-container-height-week: 180px;
+--chart-container-height-month: 200px;
+
+--chart-line-calories: #2DC653;
+--chart-line-carbs: #2DC653;
+--chart-line-fat: #FF8C42;
+--chart-line-protein: #7B61FF;
+--chart-line-width: 2px;
+
+--chart-dot-active-size: 8px;
+--chart-dot-active-color: #2DC653;
+
+/* --- Analytics Tabs --- */
+--tab-bg-inactive: #F5F5F5;
+--tab-bg-active: #1A3C34;
+--tab-text-inactive: #6B7280;
+--tab-text-active: #FFFFFF;
+--tab-radius: 20px;
+--tab-padding: 8px 20px;
+--tab-font-size: 13px;
+--tab-font-weight: 600;
+--tab-gap: 8px;
+
+/* --- Profile Rows --- */
+--profile-row-height: 60px;
+--profile-row-padding: 0 16px;
+--profile-row-border-bottom: 1px solid #F0F0F0;
+--profile-row-label-size: 12px;
+--profile-row-label-color: #6B7280;
+--profile-row-value-size: 15px;
+--profile-row-value-weight: 500;
+--profile-row-value-color: #1A1A2E;
+--profile-row-edit-icon-color: #2DC653;
+--profile-row-edit-icon-size: 16px;
+
+/* --- Settings Sections --- */
+--settings-section-gap: 24px;
+--settings-section-label-size: 11px;
+--settings-section-label-weight: 700;
+--settings-section-label-color: #9CA3AF;
+--settings-section-label-transform: uppercase;
+--settings-section-label-spacing: 0.08em;
+
+--settings-card-bg: #FFFFFF;
+--settings-card-radius: 16px;
+--settings-card-padding: 4px 0;
+--settings-card-shadow: 0 1px 8px rgba(0, 0, 0, 0.05);
+
+--settings-user-card-bg: #F0F9F0;
+--settings-user-card-radius: 16px;
+--settings-user-card-padding: 16px;
+
+/* --- Export Panel --- */
+--export-panel-bg: #FFFFFF;
+--export-panel-radius: 16px;
+--export-panel-padding: 20px;
+
+--export-btn-primary-bg: #2DC653;
+--export-btn-primary-text: #FFFFFF;
+--export-btn-primary-radius: 14px;
+--export-btn-primary-height: 52px;
+
+--export-state-success-color: #2DC653;
+--export-state-error-color: #EF4444;
+--export-state-loading-color: #6B7280;
+--export-state-icon-size: 24px;
+
+--export-format-toggle-bg: #F5F5F5;
+--export-format-toggle-active-bg: #1A3C34;
+--export-format-toggle-active-text: #FFFFFF;
+--export-format-toggle-radius: 10px;
+--export-format-toggle-padding: 8px 20px;
+
+/* --- Progress Cards (Weight) --- */
+--progress-card-bg: #F0F9F0;
+--progress-card-radius: 16px;
+--progress-card-padding: 20px;
+
+--progress-badge-gain-bg: #1A3C34;
+--progress-badge-gain-text: #FFFFFF;
+--progress-badge-loss-bg: #2DC653;
+--progress-badge-loss-text: #FFFFFF;
+--progress-badge-radius: 20px;
+--progress-badge-padding: 4px 12px;
+--progress-badge-font-size: 13px;
+--progress-badge-font-weight: 700;
+
+--progress-chart-height: 120px;
+--progress-dot-start-color: #9CA3AF;
+--progress-dot-end-color: #2DC653;
+--progress-dot-size: 10px;
+
+/* --- Recommendation Cards --- */
+--rec-card-bg: #FFFFFF;
+--rec-card-radius: 16px;
+--rec-card-padding: 16px 20px;
+--rec-card-border: 1px solid #E8F5E9;
+
+--rec-row-label-size: 13px;
+--rec-row-label-color: #6B7280;
+--rec-row-value-size: 15px;
+--rec-row-value-weight: 600;
+--rec-row-value-color: #1A1A2E;
+--rec-row-percent-color: #2DC653;
+--rec-note-size: 11px;
+--rec-note-color: #9CA3AF;
+
+/* --- Empty State --- */
+--empty-state-icon-size: 56px;
+--empty-state-icon-color: #D1D5DB;
+--empty-state-title-size: 16px;
+--empty-state-title-weight: 600;
+--empty-state-title-color: #6B7280;
+--empty-state-body-size: 13px;
+--empty-state-body-color: #9CA3AF;
+--empty-state-gap: 12px;

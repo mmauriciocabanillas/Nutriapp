@@ -1,7 +1,4 @@
 'use client';
-// src/components/nutrition/FoodSearch.tsx
-// Debounced food search box that calls /api/foods/search
-// and renders results with confidence indicators.
 
 import { useState, useCallback } from 'react';
 import { getFoodDisplayName } from '@/lib/nutrition/aliases';
@@ -63,10 +60,13 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
     []
   );
 
+  function updateQuery(value: string) {
+    setQuery(value);
+    fetchResults(value);
+  }
+
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const val = e.target.value;
-    setQuery(val);
-    fetchResults(val);
+    updateQuery(e.target.value);
   }
 
   function handleSelect(food: FoodMaster) {
@@ -79,6 +79,7 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
   return (
     <div className="food-search">
       <div className="food-search__input-wrap">
+        <span className="food-search__icon">⌕</span>
         <input
           className="food-search__input"
           type="text"
@@ -88,6 +89,11 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
           autoComplete="off"
           onFocus={() => results.length > 0 && setOpen(true)}
         />
+        {query && !loading && (
+          <button className="food-search__clear" onClick={() => updateQuery('')} aria-label="Limpiar búsqueda">
+            ×
+          </button>
+        )}
         {loading && <span className="food-search__spinner" aria-label="Buscando…" />}
       </div>
 
@@ -100,11 +106,15 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
               role="option"
               onMouseDown={() => handleSelect(food)}
             >
-              <span className="food-search__name">{getFoodDisplayName(food.name)}</span>
-              <span className="food-search__meta">
-                {food.category && <span>{food.category}</span>}
-                <span className="food-search__kcal">{Math.round(food.kcal)} kcal/100g</span>
+              <span className="food-search__badge">🍽️</span>
+              <span className="food-search__copy">
+                <span className="food-search__name">{getFoodDisplayName(food.name)}</span>
+                <span className="food-search__meta">
+                  <span className="food-search__kcal">{Math.round(food.kcal)} kcal/100g</span>
+                  <span>{food.protein_g.toFixed(1)}g proteína</span>
+                </span>
               </span>
+              <span className="food-search__add">+</span>
             </li>
           ))}
         </ul>
@@ -115,72 +125,86 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
       )}
 
       {warning && <p className="food-search__warning">{warning}</p>}
-
       {error && <p className="food-search__error">{error}</p>}
 
       <style jsx>{`
         .food-search { position: relative; width: 100%; }
         .food-search__input-wrap { position: relative; }
+        .food-search__icon {
+          position: absolute; left: 0.9rem; top: 50%;
+          transform: translateY(-50%); color: var(--color-text-secondary);
+        }
         .food-search__input {
           width: 100%;
-          padding: 0.75rem 1rem;
-          border: 1.5px solid var(--border, #e2e8f0);
-          border-radius: 0.75rem;
+          padding: 0.85rem 2.5rem 0.85rem 2.35rem;
+          border: 1px solid var(--color-surface-3);
+          border-radius: 9999px;
           font-size: 1rem;
-          background: var(--surface, #fff);
-          color: var(--text, #0f172a);
+          background: var(--color-surface-2);
+          color: var(--color-text-primary);
           outline: none;
-          transition: border-color 0.15s;
         }
-        .food-search__input:focus { border-color: var(--accent, #6366f1); }
+        .food-search__input:focus { border-color: var(--color-primary); }
+        .food-search__clear {
+          position: absolute; right: 0.9rem; top: 50%;
+          transform: translateY(-50%);
+          width: 1.4rem; height: 1.4rem;
+          border: 0; border-radius: 9999px;
+          background: var(--color-surface-3);
+          color: var(--color-text-secondary);
+        }
         .food-search__spinner {
           position: absolute; right: 0.875rem; top: 50%;
           transform: translateY(-50%);
           width: 1rem; height: 1rem;
-          border: 2px solid var(--accent, #6366f1);
+          border: 2px solid var(--color-primary);
           border-top-color: transparent;
           border-radius: 50%;
           animation: spin 0.6s linear infinite;
         }
-        @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
         .food-search__results {
           position: absolute; z-index: 50;
           width: 100%; margin: 0.25rem 0 0;
           padding: 0.375rem 0;
-          background: var(--surface, #fff);
-          border: 1.5px solid var(--border, #e2e8f0);
-          border-radius: 0.75rem;
+          background: var(--color-surface);
+          border: 1px solid var(--color-surface-3);
+          border-radius: 1rem;
           box-shadow: 0 8px 24px rgba(0,0,0,0.12);
           list-style: none;
           max-height: 18rem; overflow-y: auto;
         }
         .food-search__item {
-          display: flex; flex-direction: column;
-          padding: 0.625rem 1rem; cursor: pointer;
-          transition: background 0.1s;
+          display: flex; align-items: center; gap: 0.75rem;
+          padding: 0.75rem 1rem; cursor: pointer;
         }
-        .food-search__item:hover { background: var(--hover, #f1f5f9); }
-        .food-search__name { font-size: 0.9rem; font-weight: 500; color: var(--text, #0f172a); }
+        .food-search__item:hover { background: var(--color-surface-2); }
+        .food-search__badge {
+          width: 2rem; height: 2rem; display: inline-flex;
+          align-items: center; justify-content: center;
+          border-radius: 9999px; background: var(--color-primary-light);
+        }
+        .food-search__copy { display: flex; flex: 1; flex-direction: column; }
+        .food-search__name { font-size: 0.9rem; font-weight: 600; color: var(--color-text-primary); }
         .food-search__meta {
           display: flex; gap: 0.5rem; margin-top: 0.125rem;
-          font-size: 0.75rem; color: var(--muted, #64748b);
+          font-size: 0.75rem; color: var(--color-text-secondary);
         }
-        .food-search__kcal { font-weight: 600; color: var(--accent, #6366f1); }
-        .food-search__empty {
-          margin: 0.375rem 0 0;
-          color: var(--muted, #64748b);
-          font-size: 0.75rem;
+        .food-search__kcal { font-weight: 600; color: var(--color-primary-dark); }
+        .food-search__add {
+          width: 1.5rem; height: 1.5rem; display: inline-flex;
+          align-items: center; justify-content: center;
+          border-radius: 9999px; background: var(--color-nav-bg); color: #fff;
         }
-        .food-search__warning {
-          margin: 0.375rem 0 0;
-          color: #f59e0b;
-          font-size: 0.75rem;
-        }
+        .food-search__empty,
+        .food-search__warning,
         .food-search__error {
           margin: 0.375rem 0 0;
-          color: var(--error, #ef4444);
           font-size: 0.75rem;
         }
+        .food-search__empty { color: var(--color-text-secondary); }
+        .food-search__warning { color: #f59e0b; }
+        .food-search__error { color: #ef4444; }
+        @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
       `}</style>
     </div>
   );

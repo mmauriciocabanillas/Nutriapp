@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { AppShell } from "@/components/layout/AppShell";
 import { ServiceWorkerRegistrar } from "@/components/push/ServiceWorkerRegistrar";
 import { PushNotificationManager } from "@/components/push/PushNotificationManager";
 import "./globals.css";
@@ -32,11 +33,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className="dark">
-      <body className="page-bg text-ink-primary font-display antialiased safe-top safe-bottom">
+    <html lang="es">
+      <body className="app-exterior text-ink-primary font-display antialiased safe-top safe-bottom">
         <ServiceWorkerRegistrar />
         <PushNotificationManager />
-        {children}
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

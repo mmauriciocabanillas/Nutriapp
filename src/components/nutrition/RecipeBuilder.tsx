@@ -199,43 +199,43 @@ export function RecipeBuilder({ onSaved, onCancel }: RecipeBuilderProps) {
       </div>
 
       <style jsx>{`
-        .builder { display: flex; flex-direction: column; gap: 1rem; }
+        .builder { display: flex; flex-direction: column; gap: 1rem; color: var(--color-text-primary); }
         .builder__title { font-size: 1.25rem; font-weight: 700; margin: 0; }
         .field { display: flex; flex-direction: column; gap: 0.375rem; }
-        .field__label { font-size: 0.8rem; font-weight: 600; color: var(--muted, #64748b); text-transform: uppercase; letter-spacing: 0.04em; }
+        .field__label { font-size: 0.8rem; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
         .field__input {
-          padding: 0.7rem 1rem; border: 1.5px solid var(--border, #e2e8f0);
-          border-radius: 0.75rem; font-size: 0.9rem; width: 100%;
-          background: var(--surface, #fff); color: var(--text, #0f172a); outline: none;
+          padding: 0.7rem 1rem; border: 1px solid var(--color-surface-3);
+          border-radius: 1rem; font-size: 0.9rem; width: 100%;
+          background: var(--color-surface); color: var(--color-text-primary); outline: none;
         }
-        .field__input:focus { border-color: var(--accent, #6366f1); }
+        .field__input:focus { border-color: var(--color-primary); }
         .row { display: flex; gap: 0.75rem; }
         .pending-row {
           display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;
-          padding: 0.625rem; background: var(--surface2, #f8fafc); border-radius: 0.75rem;
+          padding: 0.625rem; background: var(--color-surface); border-radius: 1rem;
         }
         .pending-row__name { flex: 1; font-size: 0.85rem; font-weight: 500; }
         .pending-row__grams {
           width: 4rem; padding: 0.375rem 0.5rem; text-align: center;
-          border: 1.5px solid var(--border, #e2e8f0); border-radius: 0.5rem;
-          font-size: 0.9rem; background: var(--surface, #fff); outline: none;
+          border: 1px solid var(--color-surface-3); border-radius: 0.75rem;
+          font-size: 0.9rem; background: var(--color-surface); outline: none;
         }
         .ing-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
         .ing-item {
           display: flex; align-items: center; gap: 0.5rem;
-          padding: 0.625rem 0.875rem; background: var(--surface2, #f8fafc); border-radius: 0.75rem;
+          padding: 0.625rem 0.875rem; background: var(--color-surface); border-radius: 0.9rem;
         }
         .ing-item__name { flex: 1; font-size: 0.85rem; font-weight: 500; }
-        .ing-item__grams, .ing-item__kcal { font-size: 0.8rem; color: var(--muted, #64748b); }
-        .ing-item__remove { background: none; border: none; cursor: pointer; color: var(--muted, #94a3b8); font-size: 0.875rem; }
+        .ing-item__grams, .ing-item__kcal { font-size: 0.8rem; color: var(--color-text-secondary); }
+        .ing-item__remove { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 0.875rem; }
         .preview-box {
-          padding: 1rem; background: var(--surface2, #f8fafc); border-radius: 0.875rem;
+          padding: 1rem; background: var(--color-primary-light); border-radius: 1rem;
         }
-        .preview-box__title { font-size: 0.75rem; font-weight: 600; color: var(--muted, #64748b); margin: 0 0 0.625rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        .preview-box__title { font-size: 0.75rem; font-weight: 600; color: var(--color-text-secondary); margin: 0 0 0.625rem; text-transform: uppercase; letter-spacing: 0.04em; }
         .preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
         .preview-cell { display: flex; flex-direction: column; align-items: center; }
         .preview-cell span { font-size: 1rem; font-weight: 700; }
-        .preview-cell small { font-size: 0.7rem; color: var(--muted, #64748b); }
+        .preview-cell small { font-size: 0.7rem; color: var(--color-text-secondary); }
         .error-msg { color: var(--error, #ef4444); font-size: 0.875rem; margin: 0; }
         .actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
         .btn {
@@ -243,8 +243,8 @@ export function RecipeBuilder({ onSaved, onCancel }: RecipeBuilderProps) {
           font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none; transition: opacity 0.15s;
         }
         .btn--sm { padding: 0.5rem 0.875rem; font-size: 0.85rem; }
-        .btn--primary { background: var(--accent, #6366f1); color: #fff; }
-        .btn--ghost { background: transparent; color: var(--muted, #64748b); border: 1.5px solid var(--border, #e2e8f0); }
+        .btn--primary { background: var(--color-primary); color: #fff; }
+        .btn--ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-surface-3); }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
       `}</style>
     </div>

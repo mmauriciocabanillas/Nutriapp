@@ -116,6 +116,7 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
   return (
     <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal">
+        <div className="modal__handle" />
         <button className="modal__close" onClick={onClose} aria-label="Cerrar">✕</button>
         <h2 className="modal__title">Agregar comida</h2>
 
@@ -221,9 +222,13 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
         .modal {
           position: relative;
           width: 100%; max-height: 90vh; overflow-y: auto;
-          background: var(--surface, #fff);
-          border-radius: 1.25rem 1.25rem 0 0;
+          background: var(--color-surface);
+          border-radius: 1.5rem 1.5rem 0 0;
           padding: 1.5rem 1.25rem 2rem;
+        }
+        .modal__handle {
+          width: 2.75rem; height: 0.3rem; margin: 0 auto 1rem;
+          border-radius: 9999px; background: var(--color-surface-3);
         }
         .modal__close {
           position: absolute; top: 1rem; right: 1rem;
@@ -239,29 +244,29 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
         .meal-type-btn {
           display: flex; flex-direction: column; align-items: center;
           gap: 0.25rem; padding: 0.875rem 0.5rem;
-          border: 1.5px solid var(--border, #e2e8f0);
-          border-radius: 0.875rem; background: var(--surface, #fff);
+          border: 1px solid var(--color-surface-3);
+          border-radius: 1rem; background: var(--color-surface-2);
           font-size: 0.875rem; cursor: pointer; transition: all 0.15s;
         }
         .meal-type-btn--active {
-          border-color: var(--accent, #6366f1);
-          background: color-mix(in srgb, var(--accent, #6366f1) 10%, transparent);
-          color: var(--accent, #6366f1); font-weight: 600;
+          border-color: var(--color-primary);
+          background: var(--color-primary-light);
+          color: var(--color-primary-dark); font-weight: 600;
         }
         .meal-type-btn__icon { font-size: 1.5rem; }
         .grams-input {
           width: 100%; padding: 0.875rem 1rem;
-          border: 1.5px solid var(--border, #e2e8f0); border-radius: 0.75rem;
+          border: 1px solid var(--color-surface-3); border-radius: 1rem;
           font-size: 1.5rem; font-weight: 600; text-align: center;
-          background: var(--surface, #fff); color: var(--text, #0f172a);
+          background: var(--color-surface-2); color: var(--color-text-primary);
           outline: none;
         }
-        .grams-input:focus { border-color: var(--accent, #6366f1); }
+        .grams-input:focus { border-color: var(--color-primary); }
         .preview {
           display: grid; grid-template-columns: repeat(4, 1fr);
           gap: 0.5rem; padding: 1rem;
-          background: var(--surface2, #f8fafc);
-          border-radius: 0.875rem;
+          background: var(--color-primary-light);
+          border-radius: 1rem;
         }
         .preview__item {
           display: flex; flex-direction: column; align-items: center; gap: 0.125rem;
@@ -270,9 +275,9 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
         .preview__item small { font-size: 0.7rem; color: var(--muted, #64748b); }
         .notes-input {
           width: 100%; padding: 0.75rem 1rem;
-          border: 1.5px solid var(--border, #e2e8f0); border-radius: 0.75rem;
+          border: 1px solid var(--color-surface-3); border-radius: 1rem;
           font-size: 0.875rem; resize: none;
-          background: var(--surface, #fff); color: var(--text, #0f172a);
+          background: var(--color-surface-2); color: var(--color-text-primary);
           outline: none;
         }
         .error-msg { color: var(--error, #ef4444); font-size: 0.875rem; margin: 0; }
@@ -283,7 +288,7 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
         }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn--primary {
-          background: var(--accent, #6366f1); color: #fff; flex: 1;
+          background: var(--color-primary); color: #fff; flex: 1;
         }
         .btn--ghost {
           background: transparent; color: var(--muted, #64748b);

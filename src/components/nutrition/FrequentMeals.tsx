@@ -63,25 +63,25 @@ export function FrequentMeals({ date, onApplied }: FrequentMealsProps) {
         .frequent { display: flex; flex-direction: column; gap: 0.5rem; }
         .frequent__title {
           font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
-          letter-spacing: 0.05em; color: var(--muted, #64748b); margin: 0;
+          letter-spacing: 0.05em; color: var(--color-text-secondary); margin: 0;
         }
         .frequent__list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
         .habit-chip {
           display: inline-flex; align-items: center; gap: 0.375rem;
           padding: 0.5rem 0.875rem;
-          border: 1.5px solid var(--border, #e2e8f0);
+          border: 1px solid var(--color-surface-3);
           border-radius: 2rem;
-          background: var(--surface, #fff);
+          background: var(--color-surface-2);
           font-size: 0.8rem; cursor: pointer; transition: all 0.15s;
           white-space: nowrap;
         }
-        .habit-chip:hover { border-color: var(--accent, #6366f1); background: color-mix(in srgb, var(--accent,#6366f1) 6%, transparent); }
+        .habit-chip:hover { border-color: var(--color-primary); background: var(--color-primary-light); }
         .habit-chip:disabled { opacity: 0.6; }
         .habit-chip__icon { font-size: 1rem; }
         .habit-chip__label { font-weight: 500; }
         .habit-chip__add {
           width: 1.25rem; height: 1.25rem; border-radius: 50%;
-          background: var(--accent, #6366f1); color: #fff;
+          background: var(--color-nav-bg); color: #fff;
           font-size: 1rem; line-height: 1.25rem; text-align: center;
         }
         .habit-chip__spinner {

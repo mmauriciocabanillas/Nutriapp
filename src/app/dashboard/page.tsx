@@ -55,12 +55,12 @@ export default function DashboardPage() {
   if (!profile || !settings || !targets) return null;
 
   return (
-    <div className="min-h-dvh px-5 py-8 space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between opacity-0 animate-fade-up" style={{ animationFillMode: "forwards" }}>
+    <div className="dashboard-page">
+      <div className="dashboard-header opacity-0 animate-fade-up" style={{ animationFillMode: "forwards" }}>
         <div>
-          <div className="text-xs text-ink-muted uppercase tracking-widest mb-1">Hoy</div>
-          <h1 className="text-xl font-semibold">Tu plan nutricional</h1>
+          <div className="dashboard-kicker">Hoy</div>
+          <h1>Buenos días</h1>
+          <p>Tu plan nutricional real</p>
         </div>
         <button
           onClick={() => router.push("/settings")}
@@ -71,19 +71,16 @@ export default function DashboardPage() {
         </button>
       </div>
 
-      {/* Meta calórica principal */}
       <Card
         glow
-        className="opacity-0 animate-fade-up-delay-1 text-center py-6"
+        className="dashboard-calorie-card opacity-0 animate-fade-up-delay-1"
         style={{ animationFillMode: "forwards" } as React.CSSProperties}
       >
-        <p className="text-[10px] text-ink-muted uppercase tracking-widest mb-2">
-          Meta calórica · {GOAL_LABELS[profile.goal]}
-        </p>
-        <p className="text-5xl font-mono font-semibold text-accent tabular-nums">
+        <p className="dashboard-card-kicker">Meta calórica · {GOAL_LABELS[profile.goal]}</p>
+        <p className="dashboard-calorie-value">
           {targets.targetCalories.toLocaleString("es-PE")}
         </p>
-        <p className="text-sm text-ink-secondary mt-1">kcal / día</p>
+        <p className="dashboard-card-subtitle">kcal / día</p>
 
         <div className="flex justify-center gap-6 mt-5">
           <div className="text-center">
@@ -110,17 +107,13 @@ export default function DashboardPage() {
         </div>
       </Card>
 
-      {/* Macros */}
       <Card
-        className="opacity-0 animate-fade-up-delay-2"
+        className="dashboard-macro-card opacity-0 animate-fade-up-delay-2"
         style={{ animationFillMode: "forwards" } as React.CSSProperties}
       >
-        <p className="text-[10px] text-ink-muted uppercase tracking-widest mb-4">
-          Distribución de macros
-        </p>
+        <p className="dashboard-card-kicker">Distribución de macros</p>
 
-        {/* Barra apilada */}
-        <div className="h-2 rounded-full overflow-hidden flex mb-4">
+        <div className="h-2 rounded-full overflow-hidden flex mb-4 mt-4">
           {MACRO_CONFIG.map(({ key, color }) => {
             const kcal = targets.macros[`${key}Kcal` as "proteinKcal" | "fatKcal" | "carbsKcal"];
             const pct = (kcal / targets.targetCalories) * 100;
@@ -143,9 +136,7 @@ export default function DashboardPage() {
               <div key={key} className="space-y-1">
                 <div className={cx("w-2 h-2 rounded-full", color)} />
                 <p className="text-[10px] text-ink-muted">{label}</p>
-                <p className={cx("text-lg font-mono font-semibold", text)}>
-                  {g}g
-                </p>
+                <p className={cx("text-lg font-mono font-semibold", text)}>{g}g</p>
                 <p className="text-[10px] text-ink-muted">{pct}%</p>
               </div>
             );
@@ -153,12 +144,11 @@ export default function DashboardPage() {
         </div>
       </Card>
 
-      {/* Perfil resumen */}
       <Card
-        className="opacity-0 animate-fade-up-delay-3"
+        className="dashboard-profile-card opacity-0 animate-fade-up-delay-3"
         style={{ animationFillMode: "forwards" } as React.CSSProperties}
       >
-        <p className="text-[10px] text-ink-muted uppercase tracking-widest mb-3">Tu perfil</p>
+        <p className="dashboard-card-kicker mb-3">Tu perfil</p>
         <div className="grid grid-cols-2 gap-3 text-sm">
           {[
             { label: "Edad", value: `${profile.age} años` },
@@ -174,37 +164,84 @@ export default function DashboardPage() {
         </div>
       </Card>
 
-      {/* Acciones */}
-      <div className="grid grid-cols-2 gap-3">
-        <Button
-          variant="primary"
-          onClick={() => router.push("/diary")}
-        >
-          Diario
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => router.push("/recipes")}
-        >
-          Recetas
-        </Button>
+      <div className="dashboard-actions">
+        <Button variant="primary" onClick={() => router.push("/diary")}>Diario</Button>
+        <Button variant="secondary" onClick={() => router.push("/recipes")}>Recetas</Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 pb-4">
-        <Button
-          variant="secondary"
-          onClick={() => router.push("/onboarding")}
-        >
-          Editar perfil
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => router.push("/settings")}
-        >
-          Configuración
-        </Button>
+      <div className="dashboard-actions dashboard-actions--secondary">
+        <Button variant="secondary" onClick={() => router.push("/onboarding")}>Editar perfil</Button>
+        <Button variant="ghost" onClick={() => router.push("/settings")}>Configuración</Button>
       </div>
 
+      <style jsx>{`
+        .dashboard-page {
+          min-height: 100%;
+          padding: 24px 20px 28px;
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          background: var(--color-surface);
+          color: var(--color-text-primary);
+        }
+        .dashboard-header {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+        }
+        .dashboard-kicker,
+        .dashboard-card-kicker {
+          color: var(--color-text-secondary);
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+        }
+        .dashboard-header h1 {
+          margin: 4px 0 0;
+          font-size: 28px;
+          line-height: 1.1;
+          font-weight: 700;
+        }
+        .dashboard-header p {
+          margin: 4px 0 0;
+          color: var(--color-text-secondary);
+          font-size: 14px;
+        }
+        .dashboard-calorie-card {
+          text-align: center;
+          padding: 24px 18px;
+          border-radius: 24px;
+          background: var(--color-primary-light);
+          box-shadow: none;
+        }
+        .dashboard-calorie-value {
+          margin: 10px 0 0;
+          color: var(--color-primary-dark);
+          font-size: 42px;
+          line-height: 1;
+          font-weight: 700;
+        }
+        .dashboard-card-subtitle {
+          margin: 4px 0 0;
+          color: var(--color-text-secondary);
+          font-size: 14px;
+        }
+        .dashboard-macro-card,
+        .dashboard-profile-card {
+          border-radius: 24px;
+          background: var(--color-surface-2);
+          box-shadow: none;
+        }
+        .dashboard-actions {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+        .dashboard-actions--secondary {
+          padding-bottom: 4px;
+        }
+      `}</style>
     </div>
   );
 }

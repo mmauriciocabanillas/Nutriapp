@@ -1,0 +1,195 @@
+/* ============================================
+   lifeFit-tokens.css — Fase 2: Entrada
+   Splash · Login · Onboarding · Program Ready
+   ============================================ */
+
+:root {
+
+  /* ----------------------------------------
+     SPLASH
+  ---------------------------------------- */
+  --splash-bg-start: #3DBE6B;
+  --splash-bg-end: #1E8A47;
+  --splash-logo-color: #FFFFFF;
+  --splash-tagline-color: rgba(255, 255, 255, 0.70);
+  --splash-duration: 2000ms;
+
+  /* ----------------------------------------
+     INPUTS (Login + Onboarding)
+  ---------------------------------------- */
+  --input-bg: #F5F5F5;
+  --input-bg-focus: #FFFFFF;
+  --input-border: #E0E0E0;
+  --input-border-focus: #3DBE6B;
+  --input-border-error: #E53935;
+  --input-border-radius: 12px;
+  --input-height: 52px;
+  --input-padding-x: 16px;
+  --input-font-size: 15px;
+  --input-color: #1A1A1A;
+  --input-placeholder-color: #9E9E9E;
+  --input-shadow-focus: 0 0 0 3px rgba(61, 190, 107, 0.18);
+
+  /* ----------------------------------------
+     BOTONES
+  ---------------------------------------- */
+  /* Primario (verde) */
+  --btn-primary-bg: #3DBE6B;
+  --btn-primary-bg-hover: #2EA85A;
+  --btn-primary-bg-disabled: #B2DFCA;
+  --btn-primary-color: #FFFFFF;
+  --btn-primary-height: 52px;
+  --btn-primary-radius: 14px;
+  --btn-primary-font-size: 16px;
+  --btn-primary-font-weight: 600;
+  --btn-primary-shadow: 0 4px 14px rgba(61, 190, 107, 0.30);
+
+  /* Dark (Login CTA, Program Ready CTA) */
+  --btn-dark-bg: #1A2E22;
+  --btn-dark-bg-hover: #243D2D;
+  --btn-dark-color: #FFFFFF;
+  --btn-dark-radius: 14px;
+  --btn-dark-height: 52px;
+
+  /* Icono circular (avanzar onboarding) */
+  --btn-circle-bg: #1A2E22;
+  --btn-circle-color: #FFFFFF;
+  --btn-circle-size: 52px;
+  --btn-circle-radius: 999px;
+
+  /* ----------------------------------------
+     ESTADOS ERROR / LOADING
+  ---------------------------------------- */
+  --color-error: #E53935;
+  --color-error-bg: rgba(229, 57, 53, 0.08);
+  --error-font-size: 12px;
+  --loading-spinner-color: #3DBE6B;
+  --loading-spinner-size: 20px;
+  --loading-spinner-track: rgba(61, 190, 107, 0.20);
+
+  /* ----------------------------------------
+     ONBOARDING WIZARD
+  ---------------------------------------- */
+  /* Progress dots */
+  --onboarding-dot-active: #3DBE6B;
+  --onboarding-dot-inactive: #E0E0E0;
+  --onboarding-dot-size: 8px;
+  --onboarding-dot-gap: 6px;
+
+  /* Tipografía de pregunta */
+  --onboarding-question-font-size: 26px;
+  --onboarding-question-font-weight: 700;
+  --onboarding-question-color: #1A1A1A;
+  --onboarding-question-highlight: #3DBE6B; /* palabra "your" en verde */
+  --onboarding-question-line-height: 1.25;
+
+  /* Subtexto */
+  --onboarding-subtitle-font-size: 13px;
+  --onboarding-subtitle-color: #9E9E9E;
+  --onboarding-subtitle-line-height: 1.5;
+
+  /* ----------------------------------------
+     SELECTOR CARDS (Goal, Gender)
+  ---------------------------------------- */
+  --selector-card-bg: #F5F5F5;
+  --selector-card-bg-selected: rgba(61, 190, 107, 0.12);
+  --selector-card-border: transparent;
+  --selector-card-border-selected: #3DBE6B;
+  --selector-card-border-width: 2px;
+  --selector-card-border-radius: 14px;
+  --selector-card-padding-y: 14px;
+  --selector-card-padding-x: 18px;
+  --selector-card-height: 56px;
+  --selector-card-font-size: 15px;
+  --selector-card-font-weight: 500;
+  --selector-card-color: #1A1A1A;
+  --selector-card-color-selected: #1A1A1A;
+  --selector-card-gap: 10px;
+
+  /* ----------------------------------------
+     NUMBER PICKER (Altura, Peso, Edad)
+  ---------------------------------------- */
+  --picker-selected-bg: #E8F8EE;
+  --picker-selected-border-radius: 12px;
+  --picker-selected-color: #1A1A1A;
+  --picker-selected-font-size: 40px;
+  --picker-selected-font-weight: 700;
+  --picker-adjacent-color: #BDBDBD;
+  --picker-adjacent-font-size: 24px;
+  --picker-unit-color: #9E9E9E;
+  --picker-unit-font-size: 14px;
+
+  /* ----------------------------------------
+     PREPARING SCREEN (transición onboarding)
+  ---------------------------------------- */
+  --preparing-spinner-size: 80px;
+  --preparing-spinner-stroke: #3DBE6B;
+  --preparing-spinner-track: rgba(61, 190, 107, 0.20);
+  --preparing-spinner-stroke-width: 5px;
+  --preparing-title-color: #1A1A1A;
+  --preparing-title-font-size: 20px;
+  --preparing-subtitle-color: #9E9E9E;
+
+  /* ----------------------------------------
+     PROGRAM READY
+  ---------------------------------------- */
+  /* Card principal (verde claro) */
+  --program-card-bg: #F0FAF3;
+  --program-card-border-radius: 18px;
+  --program-card-padding: 20px;
+
+  /* Gráfico proyección de peso */
+  --program-chart-line: #3DBE6B;
+  --program-chart-area: rgba(61, 190, 107, 0.15);
+  --program-chart-line-width: 2.5px;
+
+  /* Badges peso actual / meta */
+  --program-badge-bg: #1A2E22;
+  --program-badge-color: #FFFFFF;
+  --program-badge-radius: 999px;
+  --program-badge-font-size: 12px;
+  --program-badge-padding: 4px 10px;
+
+  /* Subtexto semanas/ritmo */
+  --program-meta-color: #9E9E9E;
+  --program-meta-font-size: 12px;
+
+  /* Bloque calorías */
+  --program-kcal-font-size: 32px;
+  --program-kcal-font-weight: 700;
+  --program-kcal-color: #1A1A1A;
+  --program-kcal-unit-color: #9E9E9E;
+  --program-kcal-unit-font-size: 14px;
+
+  /* Barras de macros */
+  --macro-bar-height: 4px;
+  --macro-bar-radius: 4px;
+  --macro-bar-bg: #EEEEEE;
+  --macro-bar-carbs: #E57373;
+  --macro-bar-fat: #FFB74D;
+  --macro-bar-protein: #CE93D8;
+
+  /* Sección oscura "How to reach your goal" */
+  --program-dark-bg: #1A2E22;
+  --program-dark-color: #FFFFFF;
+  --program-dark-title-font-size: 16px;
+  --program-dark-title-font-weight: 600;
+  --program-dark-subtitle-color: rgba(255, 255, 255, 0.55);
+  --program-dark-tile-bg: rgba(255, 255, 255, 0.08);
+  --program-dark-tile-radius: 14px;
+  --program-dark-tile-color: rgba(255, 255, 255, 0.85);
+  --program-dark-tile-font-size: 12px;
+
+  /* ----------------------------------------
+     LOGIN — tipografía específica
+  ---------------------------------------- */
+  --login-title-font-size: 28px;
+  --login-title-font-weight: 700;
+  --login-title-color: #1A1A1A;
+  --login-subtitle-color: #9E9E9E;
+  --login-subtitle-font-size: 14px;
+  --login-link-color: #3DBE6B;
+  --login-forgot-color: #9E9E9E;
+  --login-forgot-font-size: 13px;
+
+}

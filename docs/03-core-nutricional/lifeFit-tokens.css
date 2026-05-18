@@ -1,0 +1,144 @@
+/* ============================================
+   lifeFit-tokens.css — Fase 3: Core Nutricional
+   Metric Cards, Macro Progress, Meal Cards,
+   Search, Modal, Preview, States
+   ============================================ */
+
+:root {
+
+  /* --- Calorie Ring Card --- */
+  --card-calorie-bg: #F0FAF3;
+  --card-calorie-radius: 20px;
+  --card-calorie-padding: 24px;
+  --ring-stroke-active: #3DC47E;
+  --ring-stroke-track: #D6F0E0;
+  --ring-stroke-width: 14px;
+  --ring-label-color: #1A1A2E;
+  --ring-value-size: 2.25rem;    /* 36px */
+  --ring-unit-size: 0.875rem;    /* 14px */
+  --ring-sub-color: #6B7280;
+
+  /* --- Macro Progress Bars --- */
+  --macro-bar-height: 5px;
+  --macro-bar-radius: 99px;
+  --macro-bar-track: #E5E7EB;
+  --macro-carbs-color: #F47C7C;    /* coral */
+  --macro-fat-color: #F59E0B;      /* amber */
+  --macro-protein-color: #A78BFA;  /* lila */
+  --macro-label-size: 0.75rem;     /* 12px */
+  --macro-value-size: 1rem;        /* 16px */
+  --macro-pct-color: #6B7280;
+
+  /* --- Meal Group Cards (Diary + Dashboard) --- */
+  --meal-card-bg-active: #F0FAF3;
+  --meal-card-bg-empty: #F9FAFB;
+  --meal-card-radius: 16px;
+  --meal-card-padding: 14px 16px;
+  --meal-card-icon-size: 40px;
+  --meal-card-title-size: 0.9375rem;  /* 15px */
+  --meal-card-sub-size: 0.8125rem;    /* 13px */
+  --meal-card-sub-color: #6B7280;
+  --meal-card-kcal-color: #3DC47E;
+  --meal-card-gap: 10px;
+  --meal-card-chevron-color: #3DC47E;
+
+  /* --- Food Search Input --- */
+  --search-input-bg: #F3F4F6;
+  --search-input-radius: 14px;
+  --search-input-height: 48px;
+  --search-input-padding: 0 16px 0 44px;
+  --search-input-font-size: 0.9375rem;  /* 15px */
+  --search-icon-color: #9CA3AF;
+  --search-clear-color: #6B7280;
+  --search-focus-border: 1.5px solid #3DC47E;
+
+  /* --- Food Result Item --- */
+  --result-item-padding: 12px 16px;
+  --result-item-radius: 12px;
+  --result-item-bg: #FFFFFF;
+  --result-item-border: 1px solid #F3F4F6;
+  --result-item-name-size: 0.9375rem;  /* 15px */
+  --result-item-meta-size: 0.8125rem;  /* 13px */
+  --result-item-meta-color: #6B7280;
+  --result-add-btn-color: #3DC47E;
+  --result-add-btn-size: 24px;
+
+  /* --- Add Meal Modal (Bottom Sheet) --- */
+  --modal-bg: #FFFFFF;
+  --modal-radius-top: 24px;
+  --modal-handle-color: #D1D5DB;
+  --modal-handle-width: 40px;
+  --modal-handle-height: 4px;
+  --modal-padding: 20px 24px 36px;
+  --modal-title-size: 1.0625rem;       /* 17px */
+  --modal-overlay-bg: rgba(0, 0, 0, 0.4);
+
+  /* --- Nutritional Preview Pills --- */
+  --preview-pill-bg: #F0FAF3;
+  --preview-pill-radius: 12px;
+  --preview-pill-padding: 10px 14px;
+  --preview-pill-value-size: 1.125rem; /* 18px */
+  --preview-pill-label-size: 0.6875rem;/* 11px */
+  --preview-pill-label-color: #6B7280;
+  --preview-pill-kcal-color: #3DC47E;
+  --preview-pill-carbs-color: #F47C7C;
+  --preview-pill-fat-color: #F59E0B;
+  --preview-pill-protein-color: #A78BFA;
+
+  /* --- Serving Selector --- */
+  --serving-toggle-bg: #F3F4F6;
+  --serving-toggle-active-bg: #3DC47E;
+  --serving-toggle-active-color: #FFFFFF;
+  --serving-toggle-radius: 10px;
+  --serving-toggle-padding: 8px 16px;
+  --serving-input-border: 1.5px solid #E5E7EB;
+  --serving-input-focus-border: 1.5px solid #3DC47E;
+
+  /* --- Empty State --- */
+  --empty-icon-color: #D1D5DB;
+  --empty-title-size: 1rem;      /* 16px */
+  --empty-title-color: #374151;
+  --empty-sub-size: 0.875rem;    /* 14px */
+  --empty-sub-color: #9CA3AF;
+
+  /* --- Loading Skeleton --- */
+  --skeleton-bg: #F3F4F6;
+  --skeleton-shimmer: #E5E7EB;
+  --skeleton-radius: 10px;
+
+  /* --- Error State --- */
+  --error-color: #EF4444;
+  --error-bg: #FEF2F2;
+  --error-radius: 12px;
+  --error-padding: 12px 16px;
+
+  /* --- Date Selector Strip --- */
+  --date-strip-active-bg: #1A2E1A;    /* pill oscuro del Figma LifeFit */
+  --date-strip-active-color: #FFFFFF;
+  --date-strip-inactive-color: #6B7280;
+  --date-strip-radius: 99px;
+  --date-strip-padding: 6px 14px;
+  --date-strip-font-size: 0.875rem;   /* 14px */
+
+}
+
+/* ============================================
+   Skeleton shimmer animation
+   ============================================ */
+
+@keyframes skeleton-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-card {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-bg) 25%,
+    var(--skeleton-shimmer) 50%,
+    var(--skeleton-bg) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--skeleton-radius);
+}

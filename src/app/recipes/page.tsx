@@ -1,6 +1,4 @@
 'use client';
-// src/app/(app)/recipes/page.tsx
-// Recipe list + create new recipe
 
 import { useState, useEffect } from 'react';
 import { RecipeBuilder } from '@/components/nutrition/RecipeBuilder';
@@ -33,9 +31,12 @@ export default function RecipesPage() {
   return (
     <main className="recipes-page">
       <header className="page-header">
-        <h1>Mis recetas</h1>
+        <div>
+          <p>Recetas</p>
+          <h1>Mis recetas</h1>
+        </div>
         <button className="btn btn--primary" onClick={() => setShowBuilder(true)}>
-          + Nueva receta
+          + Nueva
         </button>
       </header>
 
@@ -49,59 +50,163 @@ export default function RecipesPage() {
       )}
 
       {loading && <p className="state">Cargando recetas...</p>}
-
       {error && <p className="state state--error">{error}</p>}
 
       {recipes.length === 0 && !showBuilder && !loading && !error && (
-        <p className="empty">Aún no tienes recetas. ¡Crea la primera!</p>
+        <div className="empty">
+          <span>🍲</span>
+          <strong>Aún no tienes recetas guardadas</strong>
+          <p>Crea tu primera receta para reutilizarla luego.</p>
+          <button className="btn btn--primary" onClick={() => setShowBuilder(true)}>Crear receta</button>
+        </div>
       )}
 
       <ul className="recipe-list">
-        {recipes.map((r) => (
-          <li key={r.id} className="recipe-card">
-            <span className="recipe-card__name">{r.name}</span>
-            <div className="recipe-card__meta">
-              <span>{r.total_kcal?.toFixed(0)} kcal total</span>
-              <span>{r.servings} porción{r.servings !== 1 ? 'es' : ''}</span>
-              <span>{r.total_kcal && r.servings ? ((r.total_kcal) / r.servings).toFixed(0) : '—'} kcal/porción</span>
+        {recipes.map((recipe) => (
+          <li key={recipe.id} className="recipe-card">
+            <div className="recipe-card__thumb">🍽️</div>
+            <div className="recipe-card__body">
+              <span className="recipe-card__name">{recipe.name}</span>
+              <div className="recipe-card__meta">
+                <span>{recipe.total_kcal?.toFixed(0) ?? '—'} kcal total</span>
+                <span>{recipe.servings} porción{recipe.servings !== 1 ? 'es' : ''}</span>
+              </div>
+              <div className="recipe-card__pills">
+                <span>P {recipe.total_protein_g?.toFixed(0) ?? '—'}g</span>
+                <span>C {recipe.total_carbs_g?.toFixed(0) ?? '—'}g</span>
+                <span>G {recipe.total_fat_g?.toFixed(0) ?? '—'}g</span>
+              </div>
             </div>
+            <button className="recipe-card__favorite" disabled title="Próximamente">♡</button>
           </li>
         ))}
       </ul>
 
       <style jsx>{`
-        .recipes-page { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
-        .page-header { display: flex; align-items: center; justify-content: space-between; }
-        .page-header h1 { font-size: 1.375rem; font-weight: 700; margin: 0; }
-        .builder-card {
-          padding: 1.25rem; background: var(--surface, #fff);
-          border-radius: 1.125rem; box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+        .recipes-page {
+          min-height: 100%;
+          padding: 1.25rem;
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          background: var(--color-surface);
+          color: var(--color-text-primary);
         }
-        .empty { color: var(--muted, #64748b); font-size: 0.9rem; text-align: center; margin-top: 2rem; }
+        .page-header { display: flex; align-items: center; justify-content: space-between; }
+        .page-header p {
+          margin: 0 0 4px;
+          color: var(--color-text-secondary);
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: .12em;
+          text-transform: uppercase;
+        }
+        .page-header h1 { font-size: 1.5rem; font-weight: 700; margin: 0; }
+        .builder-card {
+          padding: 1.25rem;
+          background: var(--color-surface-2);
+          border-radius: 1.25rem;
+        }
+        .empty {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 8px;
+          padding: 24px 16px;
+          text-align: center;
+          border-radius: 20px;
+          background: var(--color-surface-2);
+        }
+        .empty span { font-size: 32px; }
+        .empty strong { font-size: 16px; }
+        .empty p {
+          margin: 0 0 4px;
+          color: var(--color-text-secondary);
+          font-size: 13px;
+        }
         .state {
           margin: 0;
           padding: 0.875rem 1rem;
           border-radius: 0.875rem;
-          border: 1px solid var(--border, #e2e8f0);
-          background: var(--surface2, #f8fafc);
-          color: var(--muted, #64748b);
+          border: 1px solid var(--color-surface-3);
+          background: var(--color-surface-2);
+          color: var(--color-text-secondary);
           font-size: 0.875rem;
         }
-        .state--error {
-          color: var(--error, #ef4444);
-          border-color: color-mix(in srgb, var(--error, #ef4444) 35%, var(--border, #e2e8f0));
-          background: color-mix(in srgb, var(--error, #ef4444) 10%, var(--surface2, #f8fafc));
+        .state--error { color: #ef4444; }
+        .recipe-list {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
         }
-        .recipe-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.625rem; }
         .recipe-card {
-          padding: 1rem 1.125rem; background: var(--surface, #fff);
-          border-radius: 0.875rem; box-shadow: 0 1px 6px rgba(0,0,0,0.05);
-          display: flex; flex-direction: column; gap: 0.25rem;
+          display: flex;
+          gap: 0.75rem;
+          padding: 0.875rem;
+          border-radius: 1.125rem;
+          background: var(--color-surface-2);
         }
-        .recipe-card__name { font-size: 1rem; font-weight: 600; }
-        .recipe-card__meta { display: flex; gap: 0.75rem; font-size: 0.75rem; color: var(--muted, #64748b); flex-wrap: wrap; }
-        .btn { padding: 0.6rem 1.25rem; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 600; border: none; cursor: pointer; }
-        .btn--primary { background: var(--accent, #6366f1); color: #fff; }
+        .recipe-card__thumb {
+          display: flex;
+          width: 4.5rem;
+          height: 4.5rem;
+          align-items: center;
+          justify-content: center;
+          border-radius: 0.875rem;
+          background: var(--color-primary-light);
+          font-size: 1.4rem;
+        }
+        .recipe-card__body {
+          min-width: 0;
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+        .recipe-card__name {
+          font-size: 0.95rem;
+          font-weight: 600;
+        }
+        .recipe-card__meta {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+          font-size: 0.75rem;
+          color: var(--color-text-secondary);
+        }
+        .recipe-card__pills {
+          display: flex;
+          gap: 0.35rem;
+          margin-top: 2px;
+        }
+        .recipe-card__pills span {
+          border-radius: 9999px;
+          background: var(--color-surface);
+          padding: 0.2rem 0.45rem;
+          font-size: 0.7rem;
+        }
+        .recipe-card__favorite {
+          border: 0;
+          background: transparent;
+          color: var(--color-text-secondary);
+          font-size: 1.1rem;
+          opacity: 0.45;
+        }
+        .btn {
+          padding: 0.6rem 1rem;
+          border-radius: 9999px;
+          font-size: 0.875rem;
+          font-weight: 600;
+          border: none;
+          cursor: pointer;
+        }
+        .btn--primary {
+          background: var(--color-primary);
+          color: #fff;
+        }
       `}</style>
     </main>
   );

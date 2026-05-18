@@ -156,18 +156,18 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
       <style jsx>{`
         .scanner-overlay {
           position: fixed; inset: 0; z-index: 9999;
-          background: rgba(0,0,0,.92);
+          background: rgba(0,0,0,.72);
           display: flex; align-items: center; justify-content: center;
         }
         .scanner-container {
-          width: 100%; max-width: 480px;
+          width: 100%; max-width: 390px; min-height: 100dvh;
           display: flex; flex-direction: column;
-          background: #111; border-radius: 16px; overflow: hidden;
+          background: #000; overflow: hidden;
         }
         .scanner-header {
           display: flex; justify-content: space-between; align-items: center;
           padding: 14px 16px;
-          background: #1a1a1a;
+          background: rgba(0,0,0,.55);
         }
         .scanner-title { color: #fff; font-size: 16px; font-weight: 600; }
         .scanner-close {
@@ -178,7 +178,7 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
         .scanner-close:hover { color: #fff; }
 
         .scanner-viewport {
-          position: relative; width: 100%; aspect-ratio: 4/3;
+          position: relative; width: 100%; flex: 1;
           background: #000; overflow: hidden;
         }
         .scanner-video {
@@ -187,11 +187,17 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
 
         /* Marco de encuadre */
         .scanner-frame {
-          position: absolute; inset: 10%; pointer-events: none;
+          position: absolute;
+          width: 260px;
+          height: 260px;
+          left: 50%;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          pointer-events: none;
         }
         .corner {
           position: absolute; width: 24px; height: 24px;
-          border-color: #4ade80; border-style: solid; border-width: 0;
+          border-color: #fff; border-style: solid; border-width: 0;
         }
         .corner.tl { top:0; left:0;  border-top-width: 3px; border-left-width:  3px; border-top-left-radius:  4px; }
         .corner.tr { top:0; right:0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 4px; }
@@ -201,8 +207,8 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
         /* Línea de escaneo animada */
         .scan-line {
           position: absolute; left: 0; right: 0; height: 2px;
-          background: linear-gradient(90deg, transparent, #4ade80, transparent);
-          animation: scanMove 2s ease-in-out infinite;
+          background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+          animation: scanMove 1.5s ease-in-out infinite;
         }
         @keyframes scanMove {
           0%   { top: 0; }
@@ -225,15 +231,15 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
 
         /* Controles inferiores */
         .scanner-controls {
-          padding: 16px; display: flex; flex-direction: column;
-          align-items: center; gap: 10px; background: #1a1a1a;
+          padding: 16px 16px 28px; display: flex; flex-direction: column;
+          align-items: center; gap: 10px; background: rgba(0,0,0,.55);
         }
         .btn-torch {
-          background: #2a2a2a; border: 1px solid #333; color: #ddd;
-          border-radius: 8px; padding: 8px 20px; cursor: pointer; font-size: 14px;
+          background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.15); color: #fff;
+          border-radius: 9999px; padding: 8px 20px; cursor: pointer; font-size: 14px;
           transition: background .15s;
         }
-        .btn-torch:hover { background: #333; }
+        .btn-torch:hover { background: rgba(255,255,255,.18); }
         .scanner-hint { color: #888; font-size: 13px; text-align: center; margin: 0; }
         .scanner-error { text-align: center; color: #f87171; }
         .btn-retry {

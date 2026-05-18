@@ -1,10 +1,4 @@
 'use client';
-// src/components/nutrition/DayView.tsx
-// Main daily tracking screen showing:
-// - Day summary ring + macros
-// - Meal logs grouped by type
-// - Frequent meals suggestions
-// - Add meal button
 
 import { useState, useEffect, useCallback } from 'react';
 import { AddMealLogModal } from './AddMealLogModal';
@@ -14,7 +8,7 @@ import type { MealLog, DaySummary, MealType } from '@/types/nutrition';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ICONS } from '@/types/nutrition';
 
 interface DayViewProps {
-  date: string; // YYYY-MM-DD
+  date: string;
 }
 
 const MEAL_ORDER: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
@@ -59,19 +53,17 @@ export function DayView({ date }: DayViewProps) {
     loadData();
   }
 
-  function groupByMealType(logs: MealLog[]): Record<MealType, MealLog[]> {
-    return MEAL_ORDER.reduce((acc, t) => {
-      acc[t] = logs.filter((l) => l.meal_type === t);
+  function groupByMealType(items: MealLog[]): Record<MealType, MealLog[]> {
+    return MEAL_ORDER.reduce((acc, type) => {
+      acc[type] = items.filter((log) => log.meal_type === type);
       return acc;
     }, {} as Record<MealType, MealLog[]>);
   }
 
   const grouped = groupByMealType(logs);
-  const kcalGoal = 2000; // TODO: pull from user profile (Phase 1 integration)
-  const pct = summary ? Math.min(100, (summary.total_kcal / kcalGoal) * 100) : 0;
   const radius = 46;
   const circ = 2 * Math.PI * radius;
-  const dash = circ - (pct / 100) * circ;
+  const dash = summary && summary.total_kcal > 0 ? 0 : circ;
 
   const reliabilityColor: Record<string, string> = {
     RELIABLE: '#22c55e',
@@ -81,21 +73,17 @@ export function DayView({ date }: DayViewProps) {
 
   return (
     <div className="day-view">
-      {loading && (
-        <div className="state-card">Cargando diario...</div>
-      )}
+      {loading && <div className="skeleton-card" />}
 
-      {error && (
-        <div className="state-card state-card--error">
-          {error}
-        </div>
-      )}
-      {/* ── Header ring ── */}
+      {error && <div className="state-card state-card--error">{error}</div>}
+
       <div className="summary-card">
         <svg className="ring" viewBox="0 0 100 100">
           <circle cx="50" cy="50" r={radius} className="ring__bg" />
           <circle
-            cx="50" cy="50" r={radius}
+            cx="50"
+            cy="50"
+            r={radius}
             className="ring__fill"
             strokeDasharray={`${circ}`}
             strokeDashoffset={dash}
@@ -104,21 +92,22 @@ export function DayView({ date }: DayViewProps) {
           <text x="50" y="46" className="ring__kcal" textAnchor="middle">
             {summary ? Math.round(summary.total_kcal) : '—'}
           </text>
-          <text x="50" y="58" className="ring__label" textAnchor="middle">kcal</text>
+          <text x="50" y="58" className="ring__label" textAnchor="middle">
+            kcal registradas
+          </text>
         </svg>
 
         <div className="macros">
           {[
-            { label: 'Proteína', val: summary?.total_protein_g, unit: 'g', color: '#3b82f6' },
-            { label: 'Carbos', val: summary?.total_carbs_g, unit: 'g', color: '#f59e0b' },
-            { label: 'Grasas', val: summary?.total_fat_g, unit: 'g', color: '#ef4444' },
-            { label: 'Fibra', val: summary?.total_fiber_g, unit: 'g', color: '#22c55e' },
-          ].map((m) => (
-            <div className="macro" key={m.label}>
-              <span className="macro__val" style={{ color: m.color }}>
-                {m.val != null ? `${m.val.toFixed(1)}${m.unit}` : '—'}
+            { label: 'Carbos', val: summary?.total_carbs_g, unit: 'g', color: 'var(--color-carbs)' },
+            { label: 'Grasas', val: summary?.total_fat_g, unit: 'g', color: 'var(--color-fat)' },
+            { label: 'Proteína', val: summary?.total_protein_g, unit: 'g', color: 'var(--color-protein)' },
+          ].map((macro) => (
+            <div className="macro" key={macro.label}>
+              <span className="macro__val" style={{ color: macro.color }}>
+                {macro.val != null ? `${macro.val.toFixed(1)}${macro.unit}` : '—'}
               </span>
-              <span className="macro__label">{m.label}</span>
+              <span className="macro__label">{macro.label}</span>
             </div>
           ))}
         </div>
@@ -126,7 +115,10 @@ export function DayView({ date }: DayViewProps) {
         {summary?.reliability && summary.reliability !== 'RELIABLE' && (
           <div
             className="reliability-badge"
-            style={{ background: `${reliabilityColor[summary.reliability]}20`, color: reliabilityColor[summary.reliability] }}
+            style={{
+              background: `${reliabilityColor[summary.reliability]}20`,
+              color: reliabilityColor[summary.reliability],
+            }}
           >
             {summary.reliability === 'PARTIAL'
               ? '⚠️ Datos parcialmente confiables'
@@ -135,17 +127,23 @@ export function DayView({ date }: DayViewProps) {
         )}
       </div>
 
-      {/* ── Frequent meals ── */}
       <FrequentMeals date={date} onApplied={loadData} />
 
-      {/* ── Meals by type ── */}
+      {!loading && !error && logs.length === 0 && (
+        <div className="empty-state">
+          <span>🍽️</span>
+          <strong>No has registrado comidas hoy</strong>
+          <p>Empieza agregando tu primera comida del día.</p>
+        </div>
+      )}
+
       {MEAL_ORDER.map((type) => (
         <div className="meal-section" key={type}>
           <div className="meal-section__header">
             <span className="meal-section__icon">{MEAL_TYPE_ICONS[type]}</span>
             <span className="meal-section__title">{MEAL_TYPE_LABELS[type]}</span>
             <span className="meal-section__kcal">
-              {grouped[type].reduce((s, l) => s + (l.kcal ?? 0), 0).toFixed(0)} kcal
+              {grouped[type].reduce((sum, log) => sum + (log.kcal ?? 0), 0).toFixed(0)} kcal
             </span>
           </div>
 
@@ -179,7 +177,6 @@ export function DayView({ date }: DayViewProps) {
         </div>
       ))}
 
-      {/* ── Add button ── */}
       <button className="fab" onClick={() => setShowAddModal(true)} aria-label="Agregar comida">
         +
       </button>
@@ -193,79 +190,85 @@ export function DayView({ date }: DayViewProps) {
       )}
 
       <style jsx>{`
-        .day-view { padding: 1rem; display: flex; flex-direction: column; gap: 1rem; padding-bottom: 5rem; }
+        .day-view { padding: 1rem 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+        .skeleton-card {
+          height: 10rem;
+          border-radius: 1.25rem;
+          background: linear-gradient(90deg, var(--color-surface-2), var(--color-surface-3), var(--color-surface-2));
+          background-size: 200% 100%;
+          animation: shimmer 1.2s infinite;
+        }
         .state-card {
           padding: 0.875rem 1rem;
-          background: var(--surface2, #f8fafc);
-          color: var(--muted, #64748b);
-          border: 1px solid var(--border, #e2e8f0);
+          background: var(--color-surface-2);
+          color: var(--color-text-secondary);
+          border: 1px solid var(--color-surface-3);
           border-radius: 0.875rem;
           font-size: 0.875rem;
         }
-        .state-card--error {
-          color: var(--error, #ef4444);
-          border-color: color-mix(in srgb, var(--error, #ef4444) 35%, var(--border, #e2e8f0));
-          background: color-mix(in srgb, var(--error, #ef4444) 10%, var(--surface2, #f8fafc));
-        }
+        .state-card--error { color: #ef4444; }
         .summary-card {
           display: flex; flex-direction: column; align-items: center; gap: 1rem;
-          padding: 1.5rem; background: var(--surface, #fff);
-          border-radius: 1.25rem;
-          box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+          padding: 1.5rem; background: var(--color-primary-light);
+          border-radius: 1.5rem;
         }
         .ring { width: 120px; height: 120px; }
-        .ring__bg { fill: none; stroke: var(--border, #e2e8f0); stroke-width: 8; }
+        .ring__bg { fill: none; stroke: rgba(61, 187, 110, 0.18); stroke-width: 8; }
         .ring__fill {
-          fill: none; stroke: var(--accent, #6366f1); stroke-width: 8;
+          fill: none; stroke: var(--color-primary); stroke-width: 8;
           stroke-linecap: round; transition: stroke-dashoffset 0.5s ease;
         }
-        .ring__kcal { font-size: 18px; font-weight: 700; fill: var(--text, #0f172a); }
-        .ring__label { font-size: 10px; fill: var(--muted, #64748b); }
-        .macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; width: 100%; }
+        .ring__kcal { font-size: 18px; font-weight: 700; fill: var(--color-text-primary); }
+        .ring__label { font-size: 8px; fill: var(--color-text-secondary); }
+        .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; width: 100%; }
         .macro { display: flex; flex-direction: column; align-items: center; }
         .macro__val { font-size: 1rem; font-weight: 700; }
-        .macro__label { font-size: 0.65rem; color: var(--muted, #64748b); text-align: center; }
+        .macro__label { font-size: 0.65rem; color: var(--color-text-secondary); text-align: center; }
         .reliability-badge {
           width: 100%; text-align: center; padding: 0.5rem 1rem;
           border-radius: 0.625rem; font-size: 0.8rem; font-weight: 500;
         }
+        .empty-state {
+          display: flex; flex-direction: column; align-items: center; gap: 6px;
+          padding: 18px; border-radius: 18px; background: var(--color-surface-2);
+          text-align: center;
+        }
+        .empty-state span { font-size: 24px; }
+        .empty-state strong { font-size: 15px; }
+        .empty-state p { margin: 0; color: var(--color-text-secondary); font-size: 13px; }
         .meal-section {
-          background: var(--surface, #fff); border-radius: 1.125rem;
-          overflow: hidden; box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+          background: var(--color-surface-2); border-radius: 1.125rem; overflow: hidden;
         }
         .meal-section__header {
           display: flex; align-items: center; gap: 0.5rem;
-          padding: 0.875rem 1rem;
-          border-bottom: 1px solid var(--border, #e2e8f0);
+          padding: 0.875rem 1rem; border-bottom: 1px solid var(--color-surface-3);
         }
         .meal-section__icon { font-size: 1.125rem; }
         .meal-section__title { font-weight: 600; font-size: 0.9rem; flex: 1; }
-        .meal-section__kcal { font-size: 0.8rem; color: var(--muted, #64748b); font-weight: 500; }
-        .meal-section__empty { padding: 0.75rem 1rem; font-size: 0.85rem; color: var(--muted, #64748b); margin: 0; }
+        .meal-section__kcal { font-size: 0.8rem; color: var(--color-text-secondary); font-weight: 500; }
+        .meal-section__empty { padding: 0.75rem 1rem; font-size: 0.85rem; color: var(--color-text-secondary); margin: 0; }
         .meal-list { margin: 0; padding: 0; list-style: none; }
         .meal-item {
           display: flex; align-items: center; gap: 0.75rem;
-          padding: 0.75rem 1rem;
-          border-bottom: 1px solid var(--border, #f1f5f9);
+          padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-surface-3);
         }
         .meal-item:last-child { border-bottom: none; }
         .meal-item__info { flex: 1; display: flex; flex-direction: column; }
         .meal-item__name { font-size: 0.875rem; font-weight: 500; }
-        .meal-item__details { font-size: 0.75rem; color: var(--muted, #64748b); }
+        .meal-item__details { font-size: 0.75rem; color: var(--color-text-secondary); }
         .meal-item__delete {
-          background: none; border: none; color: var(--muted, #94a3b8);
+          background: none; border: none; color: var(--color-text-secondary);
           cursor: pointer; font-size: 0.875rem; padding: 0.25rem;
         }
         .fab {
-          position: fixed; bottom: 1.5rem; right: 1.5rem;
+          align-self: flex-end;
           width: 3.5rem; height: 3.5rem; border-radius: 50%;
-          background: var(--accent, #6366f1); color: #fff;
-          border: none; font-size: 1.75rem; line-height: 1;
-          box-shadow: 0 4px 16px rgba(99,102,241,0.4);
-          cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+          background: var(--color-nav-bg); color: #fff; border: none;
+          font-size: 1.75rem; line-height: 1; cursor: pointer;
           display: flex; align-items: center; justify-content: center;
+          box-shadow: 0 8px 20px rgba(22, 41, 32, 0.18);
         }
-        .fab:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(99,102,241,0.5); }
+        @keyframes shimmer { to { background-position: -200% 0; } }
       `}</style>
     </div>
   );

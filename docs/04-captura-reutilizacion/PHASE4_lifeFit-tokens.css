@@ -1,0 +1,262 @@
+/* ============================================================
+   lifeFit-tokens.css — Fase 4: Captura y Reutilización
+   Pegar/mergear en el archivo lifeFit-tokens.css global
+   ============================================================ */
+
+/* --- Scanner Frame --- */
+:root {
+  --scanner-frame-size: 260px;
+  --scanner-corner-size: 24px;
+  --scanner-corner-thickness: 3px;
+  --scanner-corner-color: #FFFFFF;
+  --scanner-overlay-bg: rgba(0, 0, 0, 0.52);
+  --scanner-line-color: var(--color-primary);
+  --scanner-line-height: 2px;
+  --scanner-animation-duration: 1.5s;
+
+  --scanner-btn-size: 36px;
+  --scanner-btn-bg: rgba(255, 255, 255, 0.92);
+  --scanner-btn-radius: 50%;
+  --scanner-capture-size: 68px;
+  --scanner-capture-bg: #34C759;
+  --scanner-capture-border: 3px solid #FFFFFF;
+  --scanner-thumbnail-size: 52px;
+}
+
+/* --- Scan Result Sheet --- */
+:root {
+  --sheet-handle-width: 36px;
+  --sheet-handle-height: 4px;
+  --sheet-handle-radius: 2px;
+  --sheet-handle-color: #D1D1D6;
+  --sheet-handle-top: 8px;
+
+  --sheet-product-img-size: 80px;
+  --sheet-product-img-radius: 12px;
+  --sheet-product-img-bg: #F2F2F7;
+
+  --sheet-product-name-size: 18px;
+  --sheet-product-name-weight: 600;
+  --sheet-product-brand-size: 13px;
+  --sheet-product-brand-color: #8E8E93;
+
+  --sheet-portion-chip-bg: #F2F2F7;
+  --sheet-portion-chip-radius: 20px;
+  --sheet-portion-chip-padding: 6px 14px;
+  --sheet-portion-chip-font-size: 13px;
+
+  --sheet-radius: 24px 24px 0 0;
+  --sheet-bg: #FFFFFF;
+  --sheet-shadow: 0 -4px 24px rgba(0, 0, 0, 0.10);
+  --sheet-initial-height: 65vh;
+  --sheet-max-height: 92vh;
+}
+
+/* --- Macro Pills (Scan Result & Recipe Preview) --- */
+:root {
+  --macro-pill-radius: 12px;
+  --macro-pill-bg: #F2F2F7;
+  --macro-pill-padding: 12px 8px;
+  --macro-pill-value-size: 20px;
+  --macro-pill-value-weight: 700;
+  --macro-pill-label-size: 11px;
+  --macro-pill-label-color: #8E8E93;
+  --macro-pill-label-transform: uppercase;
+
+  --color-macro-protein: #4A90D9;
+  --color-macro-calories: #34C759;
+  --color-macro-fat: #FF9500;
+  --color-macro-carbs: #FF3B30;
+}
+
+/* --- Ingredient Chips --- */
+:root {
+  --chip-bg: #F2F2F7;
+  --chip-radius: 20px;
+  --chip-padding: 6px 12px;
+  --chip-font-size: 12px;
+  --chip-font-weight: 500;
+  --chip-color: #3C3C43;
+  --chip-border: none;
+
+  --chip-active-bg: #34C759;
+  --chip-active-color: #FFFFFF;
+
+  --chip-gap: 8px;
+  --chip-max-visible: 4;
+  --chip-see-more-color: #34C759;
+  --chip-see-more-size: 12px;
+}
+
+/* --- Recipe Cards --- */
+:root {
+  --recipe-card-height: 88px;
+  --recipe-card-radius: 16px;
+  --recipe-card-bg: #FFFFFF;
+  --recipe-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --recipe-card-padding: 12px;
+  --recipe-card-gap: 12px;
+
+  --recipe-card-img-size: 72px;
+  --recipe-card-img-radius: 10px;
+  --recipe-card-img-bg: #F2F2F7;
+
+  --recipe-card-name-size: 15px;
+  --recipe-card-name-weight: 600;
+  --recipe-card-name-color: #1C1C1E;
+  --recipe-card-kcal-size: 13px;
+  --recipe-card-kcal-color: #34C759;
+  --recipe-card-meta-size: 12px;
+  --recipe-card-meta-color: #8E8E93;
+
+  --recipe-heart-color-inactive: #D1D1D6;
+  --recipe-heart-color-active: #34C759;
+  --recipe-heart-size: 20px;
+}
+
+/* --- Frequent/Saved Food Grid --- */
+:root {
+  --frequent-grid-columns: 3;
+  --frequent-grid-gap: 12px;
+
+  --frequent-cell-size: 80px;
+  --frequent-cell-radius: 16px;
+  --frequent-cell-bg: #F2F2F7;
+  --frequent-cell-padding: 8px;
+
+  --frequent-cell-icon-size: 40px;
+  --frequent-cell-name-size: 11px;
+  --frequent-cell-name-color: #1C1C1E;
+  --frequent-cell-name-align: center;
+
+  --frequent-cell-add-border: 2px dashed #D1D1D6;
+  --frequent-cell-add-icon-color: #34C759;
+  --frequent-cell-add-icon-size: 24px;
+}
+
+/* --- Tab Switcher (Alimentos | Recetas) --- */
+:root {
+  --tab-switcher-bg: #F2F2F7;
+  --tab-switcher-radius: 20px;
+  --tab-switcher-padding: 4px;
+  --tab-switcher-gap: 0;
+
+  --tab-active-bg: #34C759;
+  --tab-active-color: #FFFFFF;
+  --tab-active-weight: 600;
+  --tab-active-radius: 16px;
+
+  --tab-inactive-bg: transparent;
+  --tab-inactive-color: #8E8E93;
+  --tab-inactive-weight: 400;
+
+  --tab-font-size: 14px;
+  --tab-height: 36px;
+  --tab-padding: 0 20px;
+  --tab-transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* --- Confirmation Buttons (Sheet CTAs) --- */
+:root {
+  --cta-primary-bg: #34C759;
+  --cta-primary-color: #FFFFFF;
+  --cta-primary-height: 52px;
+  --cta-primary-radius: 16px;
+  --cta-primary-font-size: 16px;
+  --cta-primary-font-weight: 600;
+  --cta-primary-shadow: 0 4px 12px rgba(52, 199, 89, 0.30);
+
+  --cta-secondary-bg: #F2F2F7;
+  --cta-secondary-color: #1C1C1E;
+  --cta-secondary-height: 44px;
+  --cta-secondary-radius: 14px;
+  --cta-secondary-font-size: 15px;
+  --cta-secondary-font-weight: 500;
+
+  --cta-disabled-opacity: 0.4;
+  --cta-disabled-cursor: not-allowed;
+  --cta-gap: 10px;
+}
+
+/* --- Error States / Toasts --- */
+:root {
+  --toast-bg: #FFFFFF;
+  --toast-radius: 14px;
+  --toast-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --toast-padding: 14px 16px;
+  --toast-font-size: 14px;
+  --toast-icon-size: 20px;
+  --toast-bottom: 24px;
+  --toast-z-index: 9999;
+  --toast-duration: 3000ms;
+
+  --toast-warning-bg: #FFF9E6;
+  --toast-warning-border: 1px solid #FFD60A;
+  --toast-warning-icon-color: #FFD60A;
+  --toast-warning-text-color: #1C1C1E;
+
+  --toast-error-bg: #FFF2F2;
+  --toast-error-border: 1px solid #FF3B30;
+  --toast-error-icon-color: #FF3B30;
+  --toast-error-text-color: #1C1C1E;
+
+  --toast-success-bg: #F0FFF4;
+  --toast-success-border: 1px solid #34C759;
+  --toast-success-icon-color: #34C759;
+  --toast-success-text-color: #1C1C1E;
+}
+
+/* --- Empty States --- */
+:root {
+  --empty-icon-size: 64px;
+  --empty-icon-color: #D1D1D6;
+  --empty-title-size: 16px;
+  --empty-title-weight: 500;
+  --empty-title-color: #3C3C43;
+  --empty-subtitle-size: 13px;
+  --empty-subtitle-color: #8E8E93;
+  --empty-gap: 12px;
+  --empty-cta-mt: 20px;
+}
+
+/* --- Skeleton Loading --- */
+:root {
+  --skeleton-bg: linear-gradient(90deg, #F2F2F7 25%, #E5E5EA 50%, #F2F2F7 75%);
+  --skeleton-bg-size: 200% 100%;
+  --skeleton-animation: shimmer 1.5s infinite;
+  --skeleton-radius: 8px;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* --- RecipeBuilder Form --- */
+:root {
+  --recipe-input-bg: #F2F2F7;
+  --recipe-input-radius: 12px;
+  --recipe-input-padding: 14px 16px;
+  --recipe-input-font-size: 15px;
+  --recipe-input-color: #1C1C1E;
+  --recipe-input-placeholder-color: #8E8E93;
+  --recipe-input-border: none;
+
+  --recipe-ingredient-row-height: 52px;
+  --recipe-ingredient-icon-size: 36px;
+  --recipe-ingredient-name-size: 14px;
+  --recipe-ingredient-qty-size: 13px;
+  --recipe-ingredient-qty-color: #34C759;
+  --recipe-ingredient-delete-color: #FF3B30;
+  --recipe-ingredient-delete-size: 18px;
+
+  --recipe-preview-card-bg: #F0FFF4;
+  --recipe-preview-card-border: 1px solid #C6F6D5;
+  --recipe-preview-card-radius: 12px;
+  --recipe-preview-card-padding: 14px 16px;
+  --recipe-preview-kcal-size: 24px;
+  --recipe-preview-kcal-weight: 700;
+  --recipe-preview-kcal-color: #34C759;
+  --recipe-preview-macro-size: 13px;
+  --recipe-preview-macro-gap: 16px;
+}

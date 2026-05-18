@@ -1,0 +1,194 @@
+{
+  "tokens": {
+    "analytics": {
+      "tabs": {
+        "inactive": {
+          "bg": "#F5F5F5",
+          "text": "#6B7280"
+        },
+        "active": {
+          "bg": "#1A3C34",
+          "text": "#FFFFFF"
+        },
+        "radius": "20px",
+        "fontSize": "13px",
+        "fontWeight": "600",
+        "padding": "8px 20px",
+        "gap": "8px"
+      },
+      "chart": {
+        "bg": "#F7FBF7",
+        "radius": "16px",
+        "padding": "16px",
+        "height": {
+          "week": "180px",
+          "month": "200px"
+        },
+        "lines": {
+          "calories": "#2DC653",
+          "carbs": "#2DC653",
+          "fat": "#FF8C42",
+          "protein": "#7B61FF",
+          "width": "2px"
+        },
+        "dot": {
+          "size": "8px",
+          "color": "#2DC653"
+        }
+      },
+      "reportCard": {
+        "bg": "#FFFFFF",
+        "radius": "16px",
+        "padding": "20px",
+        "shadow": "0 2px 12px rgba(0,0,0,0.06)",
+        "border": "1px solid #F0F0F0",
+        "statValue": {
+          "size": "28px",
+          "weight": "700",
+          "color": "#1A1A2E"
+        },
+        "statLabel": {
+          "size": "12px",
+          "color": "#6B7280"
+        }
+      }
+    },
+    "settings": {
+      "userCard": {
+        "bg": "#F0F9F0",
+        "radius": "16px",
+        "padding": "16px"
+      },
+      "card": {
+        "bg": "#FFFFFF",
+        "radius": "16px",
+        "padding": "4px 0",
+        "shadow": "0 1px 8px rgba(0,0,0,0.05)"
+      },
+      "row": {
+        "height": "60px",
+        "padding": "0 16px",
+        "borderBottom": "1px solid #F0F0F0",
+        "label": {
+          "size": "12px",
+          "color": "#6B7280"
+        },
+        "value": {
+          "size": "15px",
+          "weight": "500",
+          "color": "#1A1A2E"
+        },
+        "editIcon": {
+          "color": "#2DC653",
+          "size": "16px"
+        }
+      },
+      "sectionLabel": {
+        "size": "11px",
+        "weight": "700",
+        "color": "#9CA3AF",
+        "transform": "uppercase",
+        "letterSpacing": "0.08em"
+      },
+      "sectionGap": "24px"
+    },
+    "export": {
+      "panel": {
+        "bg": "#FFFFFF",
+        "radius": "16px",
+        "padding": "20px"
+      },
+      "btn": {
+        "bg": "#2DC653",
+        "text": "#FFFFFF",
+        "radius": "14px",
+        "height": "52px"
+      },
+      "formatToggle": {
+        "inactive": {
+          "bg": "#F5F5F5",
+          "text": "#1A1A2E"
+        },
+        "active": {
+          "bg": "#1A3C34",
+          "text": "#FFFFFF"
+        },
+        "radius": "10px",
+        "padding": "8px 20px"
+      },
+      "states": {
+        "success": "#2DC653",
+        "error": "#EF4444",
+        "loading": "#6B7280",
+        "iconSize": "24px"
+      }
+    },
+    "weightProgress": {
+      "card": {
+        "bg": "#F0F9F0",
+        "radius": "16px",
+        "padding": "20px"
+      },
+      "badge": {
+        "gain": {
+          "bg": "#1A3C34",
+          "text": "#FFFFFF"
+        },
+        "loss": {
+          "bg": "#2DC653",
+          "text": "#FFFFFF"
+        },
+        "radius": "20px",
+        "padding": "4px 12px",
+        "fontSize": "13px",
+        "fontWeight": "700"
+      },
+      "chart": {
+        "height": "120px",
+        "dotStart": "#9CA3AF",
+        "dotEnd": "#2DC653",
+        "dotSize": "10px"
+      }
+    },
+    "recommendations": {
+      "card": {
+        "bg": "#FFFFFF",
+        "radius": "16px",
+        "padding": "16px 20px",
+        "border": "1px solid #E8F5E9"
+      },
+      "row": {
+        "label": {
+          "size": "13px",
+          "color": "#6B7280"
+        },
+        "value": {
+          "size": "15px",
+          "weight": "600",
+          "color": "#1A1A2E"
+        },
+        "percent": {
+          "color": "#2DC653"
+        }
+      },
+      "note": {
+        "size": "11px",
+        "color": "#9CA3AF"
+      }
+    },
+    "emptyState": {
+      "iconSize": "56px",
+      "iconColor": "#D1D5DB",
+      "title": {
+        "size": "16px",
+        "weight": "600",
+        "color": "#6B7280"
+      },
+      "body": {
+        "size": "13px",
+        "color": "#9CA3AF"
+      },
+      "gap": "12px"
+    }
+  }
+}

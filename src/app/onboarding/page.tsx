@@ -3,14 +3,19 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProfileForm } from "@/components/forms/ProfileForm";
+import { ProgramReadyScreen } from "@/components/entry/ProgramReadyScreen";
 import { getSettings } from "@/db/queries/settings";
-import type { UserSettings } from "@/db/types";
+import { computeTargets } from "@/lib/nutrition";
+import type { NutritionTargets, UserProfile, UserSettings } from "@/db/types";
 import { DEFAULT_SETTINGS } from "@/db/queries/settings";
 import { SETTINGS_ID } from "@/db/queries/settings";
 
 export default function OnboardingPage() {
   const router = useRouter();
   const [settings, setSettings] = useState<UserSettings | null>(null);
+  const [savedProfile, setSavedProfile] = useState<UserProfile | null>(null);
+  const [targets, setTargets] = useState<NutritionTargets | null>(null);
+  const [preparing, setPreparing] = useState(false);
 
   useEffect(() => {
     getSettings()
@@ -20,48 +25,59 @@ export default function OnboardingPage() {
       );
   }, []);
 
-  const handleSaved = () => {
-    router.push("/dashboard");
+  const handleSaved = async (profile: UserProfile) => {
+    if (!settings) return;
+    setPreparing(true);
+    const computed = computeTargets(profile, settings);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setSavedProfile(profile);
+    setTargets(computed);
+    setPreparing(false);
   };
 
+  if (preparing) {
+    return (
+      <div className="entry-screen entry-screen--preparing">
+        <div className="preparing-spinner" />
+        <h1>Preparando tu plan</h1>
+        <p>Analizando tus datos reales...</p>
+      </div>
+    );
+  }
+
+  if (savedProfile && settings && targets) {
+    return (
+      <ProgramReadyScreen
+        profile={savedProfile}
+        settings={settings}
+        targets={targets}
+        onContinue={() => router.push("/dashboard")}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-dvh px-5 py-8">
+    <div className="entry-screen entry-screen--onboarding">
       {/* Header */}
-      <div className="mb-8 opacity-0 animate-fade-up" style={{ animationFillMode: "forwards" }}>
-        <div className="flex items-center gap-3 mb-1">
-          <div className="w-8 h-8 rounded-xl bg-accent-muted border border-accent/30 flex items-center justify-center text-sm">
-            ◎
-          </div>
-          <span className="text-xs text-ink-muted tracking-widest uppercase font-semibold">
-            NutriApp
-          </span>
-        </div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink-primary mt-4">
-          Configura tu perfil
-        </h1>
-        <p className="text-sm text-ink-secondary mt-1">
-          Estos datos alimentan el motor nutricional. Se guardan localmente en tu base de datos.
-        </p>
+      <div className="entry-header entry-header--compact">
+        <div className="entry-logo">◉</div>
+        <p>Empecemos</p>
+        <h1>Configura tu perfil</h1>
+        <span>Solo usaremos datos que ya existen en tu perfil real.</span>
       </div>
 
       {/* Pasos visuales */}
-      <div
-        className="flex gap-1.5 mb-8 opacity-0 animate-fade-up-delay-1"
-        style={{ animationFillMode: "forwards" }}
-      >
+      <div className="onboarding-progress">
         {["Biométricos", "Actividad", "Salud"].map((step, i) => (
-          <div key={step} className="flex-1 space-y-1">
-            <div className={`h-0.5 rounded-full ${i === 0 ? "bg-accent" : "bg-surface-muted"}`} />
-            <p className="text-[10px] text-ink-muted">{step}</p>
+          <div key={step}>
+            <span className={i === 0 ? "active" : ""} />
+            <p>{step}</p>
           </div>
         ))}
       </div>
 
       {/* Form */}
-      <div
-        className="opacity-0 animate-fade-up-delay-2"
-        style={{ animationFillMode: "forwards" }}
-      >
+      <div className="onboarding-card">
         {settings ? (
           <ProfileForm
             settings={settings}

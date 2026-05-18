@@ -1,21 +1,40 @@
 'use client';
-/**
- * src/app/(app)/settings/export/page.tsx
- * Página de exportación dentro de ajustes.
- */
 
 import ExportPanel from '@/components/export/ExportPanel';
 
 export default function ExportPage() {
   return (
-    <main style={{ padding: '16px', maxWidth: 600, margin: '0 auto' }}>
-      <h1 style={{
-        fontSize: 22, fontWeight: 800, color: '#f4f4f5',
-        marginBottom: 20,
-      }}>
-        Exportar datos
-      </h1>
+    <main className="export-page">
+      <header>
+        <p>Ajustes</p>
+        <h1>Exportar datos</h1>
+      </header>
       <ExportPanel />
+
+      <style jsx>{`
+        .export-page {
+          min-height: 100%;
+          padding: 1.25rem;
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          background: var(--color-surface);
+          color: var(--color-text-primary);
+        }
+        header p {
+          margin: 0 0 4px;
+          color: var(--color-text-secondary);
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: .12em;
+          text-transform: uppercase;
+        }
+        header h1 {
+          margin: 0;
+          font-size: 1.5rem;
+          font-weight: 700;
+        }
+      `}</style>
     </main>
   );
 }

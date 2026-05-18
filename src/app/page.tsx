@@ -4,6 +4,7 @@
 import { redirect } from "next/navigation";
 import { PROFILE_ID } from "@/db/queries/profile";
 import { createAuthServerClient, getCurrentUser } from "@/lib/supabase/auth";
+import { SplashScreen } from "@/components/entry/SplashScreen";
 
 async function hasProfile(): Promise<boolean> {
   const { data, error } = await createAuthServerClient()
@@ -27,14 +28,14 @@ export default async function RootPage() {
    */
   const user = await getCurrentUser();
   if (!user) {
-    redirect("/login");
+    return <SplashScreen destination="/login" />;
   }
 
   const profileExists = await hasProfile();
 
   if (profileExists) {
-    redirect("/dashboard");
+    return <SplashScreen destination="/dashboard" />;
   } else {
-    redirect("/onboarding");
+    return <SplashScreen destination="/onboarding" />;
   }
 }

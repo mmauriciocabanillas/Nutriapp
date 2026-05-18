@@ -43,6 +43,7 @@ const config: Config = {
         danger: "#ef4444",
       },
       fontFamily: {
+        lifefit: ["var(--font-dm-sans)", "sans-serif"],
         display: ["var(--font-outfit)", "sans-serif"],
         mono: ["var(--font-dm-mono)", "monospace"],
         sans: ["var(--font-outfit)", "sans-serif"],

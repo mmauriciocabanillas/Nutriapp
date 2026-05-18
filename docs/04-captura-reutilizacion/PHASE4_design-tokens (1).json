@@ -1,0 +1,248 @@
+{
+  "phase": "04_captura_reutilizacion",
+  "tokens": {
+    "scanner": {
+      "frame": {
+        "size": "260px",
+        "cornerSize": "24px",
+        "cornerThickness": "3px",
+        "cornerColor": "#FFFFFF",
+        "overlayBg": "rgba(0,0,0,0.52)",
+        "lineColor": "#34C759",
+        "lineHeight": "2px",
+        "animationDuration": "1.5s"
+      },
+      "buttons": {
+        "controlSize": "36px",
+        "controlBg": "rgba(255,255,255,0.92)",
+        "captureSize": "68px",
+        "captureBg": "#34C759",
+        "captureBorderColor": "#FFFFFF",
+        "captureBorderWidth": "3px",
+        "thumbnailSize": "52px"
+      }
+    },
+    "scanResultSheet": {
+      "handle": {
+        "width": "36px",
+        "height": "4px",
+        "radius": "2px",
+        "color": "#D1D1D6",
+        "topOffset": "8px"
+      },
+      "productImage": {
+        "size": "80px",
+        "radius": "12px",
+        "fallbackBg": "#F2F2F7"
+      },
+      "typography": {
+        "productNameSize": "18px",
+        "productNameWeight": 600,
+        "brandSize": "13px",
+        "brandColor": "#8E8E93"
+      },
+      "layout": {
+        "borderRadius": "24px 24px 0 0",
+        "bg": "#FFFFFF",
+        "shadow": "0 -4px 24px rgba(0,0,0,0.10)",
+        "initialHeight": "65vh",
+        "maxHeight": "92vh"
+      }
+    },
+    "macroPills": {
+      "radius": "12px",
+      "bg": "#F2F2F7",
+      "padding": "12px 8px",
+      "valueSize": "20px",
+      "valueWeight": 700,
+      "labelSize": "11px",
+      "labelColor": "#8E8E93",
+      "colors": {
+        "protein": "#4A90D9",
+        "calories": "#34C759",
+        "fat": "#FF9500",
+        "carbs": "#FF3B30"
+      }
+    },
+    "chips": {
+      "bg": "#F2F2F7",
+      "radius": "20px",
+      "padding": "6px 12px",
+      "fontSize": "12px",
+      "fontWeight": 500,
+      "color": "#3C3C43",
+      "gap": "8px",
+      "active": {
+        "bg": "#34C759",
+        "color": "#FFFFFF"
+      },
+      "seeMore": {
+        "color": "#34C759",
+        "fontSize": "12px"
+      }
+    },
+    "recipeCards": {
+      "height": "88px",
+      "radius": "16px",
+      "bg": "#FFFFFF",
+      "shadow": "0 2px 8px rgba(0,0,0,0.06)",
+      "padding": "12px",
+      "gap": "12px",
+      "image": {
+        "size": "72px",
+        "radius": "10px",
+        "fallbackBg": "#F2F2F7"
+      },
+      "typography": {
+        "nameSize": "15px",
+        "nameWeight": 600,
+        "nameColor": "#1C1C1E",
+        "kcalSize": "13px",
+        "kcalColor": "#34C759",
+        "metaSize": "12px",
+        "metaColor": "#8E8E93"
+      },
+      "heart": {
+        "sizeActive": "#34C759",
+        "colorInactive": "#D1D1D6",
+        "iconSize": "20px"
+      }
+    },
+    "frequentGrid": {
+      "columns": 3,
+      "gap": "12px",
+      "cell": {
+        "size": "80px",
+        "radius": "16px",
+        "bg": "#F2F2F7",
+        "padding": "8px",
+        "iconSize": "40px",
+        "nameSize": "11px",
+        "nameColor": "#1C1C1E"
+      },
+      "addCell": {
+        "border": "2px dashed #D1D1D6",
+        "iconColor": "#34C759",
+        "iconSize": "24px"
+      }
+    },
+    "tabSwitcher": {
+      "wrapperBg": "#F2F2F7",
+      "wrapperRadius": "20px",
+      "wrapperPadding": "4px",
+      "height": "36px",
+      "fontSize": "14px",
+      "active": {
+        "bg": "#34C759",
+        "color": "#FFFFFF",
+        "fontWeight": 600,
+        "radius": "16px"
+      },
+      "inactive": {
+        "bg": "transparent",
+        "color": "#8E8E93",
+        "fontWeight": 400
+      },
+      "transition": "background 0.2s ease, color 0.2s ease"
+    },
+    "ctaButtons": {
+      "primary": {
+        "bg": "#34C759",
+        "color": "#FFFFFF",
+        "height": "52px",
+        "radius": "16px",
+        "fontSize": "16px",
+        "fontWeight": 600,
+        "shadow": "0 4px 12px rgba(52,199,89,0.30)"
+      },
+      "secondary": {
+        "bg": "#F2F2F7",
+        "color": "#1C1C1E",
+        "height": "44px",
+        "radius": "14px",
+        "fontSize": "15px",
+        "fontWeight": 500
+      },
+      "gap": "10px",
+      "disabled": {
+        "opacity": 0.4,
+        "cursor": "not-allowed"
+      }
+    },
+    "toasts": {
+      "radius": "14px",
+      "shadow": "0 4px 16px rgba(0,0,0,0.12)",
+      "padding": "14px 16px",
+      "fontSize": "14px",
+      "iconSize": "20px",
+      "bottomOffset": "24px",
+      "zIndex": 9999,
+      "duration": 3000,
+      "warning": {
+        "bg": "#FFF9E6",
+        "border": "1px solid #FFD60A",
+        "iconColor": "#FFD60A",
+        "textColor": "#1C1C1E"
+      },
+      "error": {
+        "bg": "#FFF2F2",
+        "border": "1px solid #FF3B30",
+        "iconColor": "#FF3B30",
+        "textColor": "#1C1C1E"
+      },
+      "success": {
+        "bg": "#F0FFF4",
+        "border": "1px solid #34C759",
+        "iconColor": "#34C759",
+        "textColor": "#1C1C1E"
+      }
+    },
+    "emptyState": {
+      "iconSize": "64px",
+      "iconColor": "#D1D1D6",
+      "titleSize": "16px",
+      "titleWeight": 500,
+      "titleColor": "#3C3C43",
+      "subtitleSize": "13px",
+      "subtitleColor": "#8E8E93",
+      "gap": "12px",
+      "ctaMarginTop": "20px"
+    },
+    "skeleton": {
+      "radius": "8px",
+      "animationDuration": "1.5s",
+      "gradientFrom": "#F2F2F7",
+      "gradientMid": "#E5E5EA"
+    },
+    "recipeBuilder": {
+      "input": {
+        "bg": "#F2F2F7",
+        "radius": "12px",
+        "padding": "14px 16px",
+        "fontSize": "15px",
+        "color": "#1C1C1E",
+        "placeholderColor": "#8E8E93"
+      },
+      "ingredientRow": {
+        "height": "52px",
+        "iconSize": "36px",
+        "nameSize": "14px",
+        "qtySize": "13px",
+        "qtyColor": "#34C759",
+        "deleteColor": "#FF3B30",
+        "deleteIconSize": "18px"
+      },
+      "previewCard": {
+        "bg": "#F0FFF4",
+        "border": "1px solid #C6F6D5",
+        "radius": "12px",
+        "padding": "14px 16px",
+        "kcalSize": "24px",
+        "kcalWeight": 700,
+        "kcalColor": "#34C759",
+        "macroSize": "13px",
+        "macroGap": "16px"
+      }
+    }
+  }
+}

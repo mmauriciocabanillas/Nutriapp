@@ -1,0 +1,124 @@
+{
+  "meta": {
+    "phase": "3",
+    "name": "Core Nutricional",
+    "description": "Tokens de diseño para Dashboard, Diary, Food Search y Add Meal Modal"
+  },
+  "tokens": {
+    "calorieRing": {
+      "cardBg": "#F0FAF3",
+      "cardRadius": "20px",
+      "cardPadding": "24px",
+      "strokeActive": "#3DC47E",
+      "strokeTrack": "#D6F0E0",
+      "strokeWidth": "14",
+      "labelColor": "#1A1A2E",
+      "valueFontSize": "36px",
+      "unitFontSize": "14px",
+      "subColor": "#6B7280"
+    },
+    "macros": {
+      "barHeight": "5px",
+      "barRadius": "99px",
+      "trackColor": "#E5E7EB",
+      "carbs": "#F47C7C",
+      "fat": "#F59E0B",
+      "protein": "#A78BFA",
+      "labelSize": "12px",
+      "valueSize": "16px",
+      "pctColor": "#6B7280"
+    },
+    "mealCard": {
+      "bgActive": "#F0FAF3",
+      "bgEmpty": "#F9FAFB",
+      "radius": "16px",
+      "padding": "14px 16px",
+      "iconSize": "40px",
+      "titleSize": "15px",
+      "subSize": "13px",
+      "subColor": "#6B7280",
+      "kcalColor": "#3DC47E",
+      "gap": "10px",
+      "chevronColor": "#3DC47E"
+    },
+    "searchInput": {
+      "bg": "#F3F4F6",
+      "radius": "14px",
+      "height": "48px",
+      "padding": "0 16px 0 44px",
+      "fontSize": "15px",
+      "iconColor": "#9CA3AF",
+      "clearColor": "#6B7280",
+      "focusBorder": "1.5px solid #3DC47E"
+    },
+    "resultItem": {
+      "padding": "12px 16px",
+      "radius": "12px",
+      "bg": "#FFFFFF",
+      "border": "1px solid #F3F4F6",
+      "nameSize": "15px",
+      "metaSize": "13px",
+      "metaColor": "#6B7280",
+      "addBtnColor": "#3DC47E",
+      "addBtnSize": "24px"
+    },
+    "modal": {
+      "bg": "#FFFFFF",
+      "radiusTop": "24px",
+      "handleColor": "#D1D5DB",
+      "handleWidth": "40px",
+      "handleHeight": "4px",
+      "padding": "20px 24px 36px",
+      "titleSize": "17px",
+      "overlayBg": "rgba(0, 0, 0, 0.4)"
+    },
+    "previewPill": {
+      "bg": "#F0FAF3",
+      "radius": "12px",
+      "padding": "10px 14px",
+      "valueSize": "18px",
+      "labelSize": "11px",
+      "labelColor": "#6B7280",
+      "kcalColor": "#3DC47E",
+      "carbsColor": "#F47C7C",
+      "fatColor": "#F59E0B",
+      "proteinColor": "#A78BFA"
+    },
+    "servingSelector": {
+      "toggleBg": "#F3F4F6",
+      "toggleActiveBg": "#3DC47E",
+      "toggleActiveColor": "#FFFFFF",
+      "toggleRadius": "10px",
+      "togglePadding": "8px 16px",
+      "inputBorder": "1.5px solid #E5E7EB",
+      "inputFocusBorder": "1.5px solid #3DC47E"
+    },
+    "emptyState": {
+      "iconColor": "#D1D5DB",
+      "titleSize": "16px",
+      "titleColor": "#374151",
+      "subSize": "14px",
+      "subColor": "#9CA3AF"
+    },
+    "skeleton": {
+      "bg": "#F3F4F6",
+      "shimmer": "#E5E7EB",
+      "radius": "10px",
+      "animationDuration": "1.4s"
+    },
+    "errorState": {
+      "color": "#EF4444",
+      "bg": "#FEF2F2",
+      "radius": "12px",
+      "padding": "12px 16px"
+    },
+    "dateStrip": {
+      "activeBg": "#1A2E1A",
+      "activeColor": "#FFFFFF",
+      "inactiveColor": "#6B7280",
+      "radius": "99px",
+      "padding": "6px 14px",
+      "fontSize": "14px"
+    }
+  }
+}

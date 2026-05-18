@@ -1,6 +1,4 @@
 'use client';
-// src/app/diary/page.tsx
-// Daily diary page — date picker + DayView
 
 import { useRouter } from 'next/navigation';
 import { DayView } from '@/components/nutrition/DayView';
@@ -18,7 +16,7 @@ export default function DiaryPage({ searchParams }: DiaryPageProps) {
   const date = searchParams.date ?? todayIso();
 
   return (
-    <main>
+    <main className="diary-page">
       <header className="diary-header">
         <h1 className="diary-header__title">Diario</h1>
         <input
@@ -31,15 +29,29 @@ export default function DiaryPage({ searchParams }: DiaryPageProps) {
       <DayView date={date} />
 
       <style jsx>{`
-        .diary-header {
-          display: flex; align-items: center; justify-content: space-between;
-          padding: 1rem 1.25rem 0;
+        .diary-page {
+          min-height: 100%;
+          background: var(--color-surface);
+          color: var(--color-text-primary);
         }
-        .diary-header__title { font-size: 1.375rem; font-weight: 700; margin: 0; }
+        .diary-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 1.25rem 1.25rem 0;
+        }
+        .diary-header__title {
+          font-size: 1.5rem;
+          font-weight: 700;
+          margin: 0;
+        }
         .diary-header__date {
-          border: 1.5px solid var(--border, #e2e8f0); border-radius: 0.625rem;
-          padding: 0.4rem 0.75rem; font-size: 0.875rem;
-          background: var(--surface, #fff); color: var(--text, #0f172a);
+          border: 1px solid var(--color-surface-3);
+          border-radius: 9999px;
+          padding: 0.4rem 0.75rem;
+          font-size: 0.875rem;
+          background: var(--color-surface-2);
+          color: var(--color-text-primary);
         }
       `}</style>
     </main>

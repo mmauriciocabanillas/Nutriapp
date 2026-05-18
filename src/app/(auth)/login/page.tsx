@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
     setError(null);
@@ -39,22 +40,14 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col justify-center px-6 py-12">
-      {/* Logo */}
-      <div className="mb-12 text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accent-muted border border-accent/30 mb-4">
-          <span className="text-2xl">◎</span>
-        </div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">
-          NutriApp
-        </h1>
-        <p className="text-sm text-ink-secondary mt-1">
-          Tu app de nutrición privada
-        </p>
-      </div>
+    <div className="entry-screen entry-screen--login">
+      <header className="entry-header">
+        <div className="entry-logo">◉</div>
+        <p>Bienvenido de vuelta 👋</p>
+        <h1>Te extrañamos por aquí</h1>
+      </header>
 
-      {/* Form */}
-      <div className="space-y-4">
+      <div className="entry-form">
         <Input
           label="Email"
           type="email"
@@ -66,15 +59,26 @@ export default function LoginPage() {
         />
         <Input
           label="Contraseña"
-          type="password"
+          type={showPassword ? "text" : "password"}
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
+          suffix={
+            <button
+              type="button"
+              className="entry-inline-action"
+              onClick={() => setShowPassword((value) => !value)}
+            >
+              {showPassword ? "Ocultar" : "Ver"}
+            </button>
+          }
         />
 
+        <div className="entry-help">¿Olvidaste tu contraseña?</div>
+
         {error && (
-          <p className="text-sm text-danger text-center">{error}</p>
+          <p className="entry-error">{error}</p>
         )}
 
         <Button
@@ -82,12 +86,13 @@ export default function LoginPage() {
           loading={loading}
           fullWidth
           size="lg"
+          className="lifefit-primary-button"
         >
-          Entrar
+          {loading ? "Iniciando sesión..." : "Entrar"}
         </Button>
       </div>
 
-      <p className="text-center text-xs text-ink-muted mt-8">
+      <p className="entry-footnote">
         App de uso personal. Sin registro público.
       </p>
     </div>

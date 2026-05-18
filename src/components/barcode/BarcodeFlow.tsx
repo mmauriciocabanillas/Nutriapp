@@ -216,12 +216,12 @@ export default function BarcodeFlow({ onConfirm }: BarcodeFlowProps) {
       <style jsx>{`
         .btn-barcode {
           display: flex; align-items: center; gap: 8px;
-          background: #18181b; border: 1px solid #27272a;
-          color: #a1a1aa; border-radius: 10px; padding: 10px 16px;
+          background: var(--color-surface-2); border: 1px solid var(--color-surface-3);
+          color: var(--color-text-primary); border-radius: 9999px; padding: 10px 16px;
           cursor: pointer; font-size: 14px; font-weight: 500;
           transition: background .15s, color .15s;
         }
-        .btn-barcode:hover { background: #27272a; color: #fff; }
+        .btn-barcode:hover { background: var(--color-primary-light); color: var(--color-primary-dark); }
         .barcode-icon { font-size: 18px; }
 
         .off-loading {
@@ -245,17 +245,17 @@ export default function BarcodeFlow({ onConfirm }: BarcodeFlowProps) {
         }
 
         .off-card {
-          background: #18181b; border: 1px solid #27272a;
-          border-radius: 14px; padding: 16px; display: flex;
+          background: var(--color-surface); border: 1px solid var(--color-surface-3);
+          border-radius: 20px; padding: 16px; display: flex;
           flex-direction: column; gap: 14px;
         }
         .off-card-header {
           display: flex; justify-content: space-between; align-items: flex-start;
         }
-        .off-product-name { font-size: 17px; font-weight: 700; color: #f4f4f5; margin: 0 0 4px; }
-        .off-brand { font-size: 13px; color: #71717a; margin-right: 8px; }
+        .off-product-name { font-size: 17px; font-weight: 700; color: var(--color-text-primary); margin: 0 0 4px; }
+        .off-brand { font-size: 13px; color: var(--color-text-secondary); margin-right: 8px; }
         .off-barcode-tag {
-          font-size: 11px; background: #27272a; color: #a1a1aa;
+          font-size: 11px; background: var(--color-surface-2); color: var(--color-text-secondary);
           border-radius: 4px; padding: 2px 6px;
         }
 
@@ -274,17 +274,17 @@ export default function BarcodeFlow({ onConfirm }: BarcodeFlowProps) {
         }
 
         .off-override {
-          background: #111; border: 1px dashed #27272a;
+          background: var(--color-surface-2); border: 1px dashed var(--color-surface-3);
           border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
         }
-        .off-override h4 { margin: 0; color: #a1a1aa; font-size: 13px; }
+        .off-override h4 { margin: 0; color: var(--color-text-secondary); font-size: 13px; }
         .override-row {
           display: flex; justify-content: space-between; align-items: center;
-          color: #71717a; font-size: 13px;
+          color: var(--color-text-secondary); font-size: 13px;
         }
         .override-row input {
-          width: 90px; background: #18181b; border: 1px solid #27272a;
-          border-radius: 6px; padding: 4px 8px; color: #f4f4f5; font-size: 13px;
+          width: 90px; background: var(--color-surface); border: 1px solid var(--color-surface-3);
+          border-radius: 6px; padding: 4px 8px; color: var(--color-text-primary); font-size: 13px;
         }
         .btn-save-override {
           align-self: flex-end; background: #27272a; border: none;
@@ -295,20 +295,20 @@ export default function BarcodeFlow({ onConfirm }: BarcodeFlowProps) {
         .btn-save-override:hover { background: #3f3f46; }
 
         .off-amount-row {
-          display: flex; align-items: center; gap: 12px; color: #a1a1aa; font-size: 14px;
+          display: flex; align-items: center; gap: 12px; color: var(--color-text-secondary); font-size: 14px;
         }
         .off-amount-row input {
-          flex: 1; background: #111; border: 1px solid #27272a;
-          border-radius: 8px; padding: 8px 12px; color: #f4f4f5; font-size: 15px;
+          flex: 1; background: var(--color-surface-2); border: 1px solid var(--color-surface-3);
+          border-radius: 8px; padding: 8px 12px; color: var(--color-text-primary); font-size: 15px;
         }
 
         .btn-add-entry {
-          width: 100%; background: #4ade80; color: #000;
+          width: 100%; background: var(--color-primary); color: #fff;
           border: none; border-radius: 10px; padding: 12px;
           font-weight: 700; font-size: 15px; cursor: pointer;
           transition: background .15s;
         }
-        .btn-add-entry:hover:not(:disabled) { background: #86efac; }
+        .btn-add-entry:hover:not(:disabled) { background: var(--color-primary-dark); }
         .btn-add-entry:disabled { opacity: .4; cursor: not-allowed; }
       `}</style>
     </>

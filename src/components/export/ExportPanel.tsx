@@ -129,59 +129,59 @@ export default function ExportPanel() {
 
       <style jsx>{`
         .export-panel {
-          background: #18181b; border: 1px solid #27272a;
-          border-radius: 16px; padding: 24px;
+          background: var(--color-surface-2); border: 1px solid var(--color-surface-3);
+          border-radius: 20px; padding: 20px;
           display: flex; flex-direction: column; gap: 18px;
           max-width: 480px; margin: 0 auto;
         }
-        .export-title { font-size: 20px; font-weight: 700; color: #f4f4f5; margin: 0; }
-        .export-desc  { font-size: 13px; color: #71717a; margin: 0; line-height: 1.6; }
+        .export-title { font-size: 20px; font-weight: 700; color: var(--color-text-primary); margin: 0; }
+        .export-desc  { font-size: 13px; color: var(--color-text-secondary); margin: 0; line-height: 1.6; }
 
         .preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
         .btn-preset {
-          background: #111; border: 1px solid #27272a; color: #a1a1aa;
-          border-radius: 8px; padding: 6px 12px; font-size: 12px;
+          background: var(--color-surface); border: 1px solid var(--color-surface-3); color: var(--color-text-secondary);
+          border-radius: 9999px; padding: 6px 12px; font-size: 12px;
           cursor: pointer; transition: background .15s, color .15s;
         }
-        .btn-preset:hover { background: #27272a; color: #f4f4f5; }
+        .btn-preset:hover { background: var(--color-primary-light); color: var(--color-primary-dark); }
 
         .date-row {
           display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
         }
         .date-field {
           display: flex; flex-direction: column; gap: 4px;
-          font-size: 12px; color: #71717a;
+          font-size: 12px; color: var(--color-text-secondary);
         }
         .date-field input {
-          background: #111; border: 1px solid #27272a; border-radius: 8px;
-          padding: 7px 10px; color: #f4f4f5; font-size: 14px;
+          background: var(--color-surface); border: 1px solid var(--color-surface-3); border-radius: 10px;
+          padding: 7px 10px; color: var(--color-text-primary); font-size: 14px;
         }
-        .date-sep { color: #52525b; font-size: 18px; margin-top: 18px; }
+        .date-sep { color: var(--color-text-secondary); font-size: 18px; margin-top: 18px; }
 
         .format-row { display: flex; flex-direction: column; gap: 8px; }
-        .format-label { font-size: 12px; color: '#71717a'; font-weight: 600;
+        .format-label { font-size: 12px; color: var(--color-text-secondary); font-weight: 600;
           text-transform: uppercase; letter-spacing: .04em; }
         .format-options { display: flex; gap: 8px; }
         .btn-format {
-          flex: 1; background: #111; border: 1px solid #27272a; color: #71717a;
-          border-radius: 10px; padding: 10px 14px; cursor: pointer;
+          flex: 1; background: var(--color-surface); border: 1px solid var(--color-surface-3); color: var(--color-text-secondary);
+          border-radius: 14px; padding: 10px 14px; cursor: pointer;
           font-size: 14px; font-weight: 600;
           display: flex; flex-direction: column; align-items: center; gap: 2px;
           transition: border-color .15s, color .15s;
         }
-        .btn-format.active { border-color: #4ade80; color: #4ade80; background: #0d2318; }
-        .format-hint { font-size: 11px; font-weight: 400; color: #52525b; }
+        .btn-format.active { border-color: var(--color-primary); color: var(--color-primary-dark); background: var(--color-primary-light); }
+        .format-hint { font-size: 11px; font-weight: 400; color: var(--color-text-secondary); }
 
         .export-error { color: #f87171; font-size: 13px; margin: 0; }
 
         .btn-export {
-          width: 100%; background: #4ade80; color: #000;
-          border: none; border-radius: 10px; padding: 13px;
+          width: 100%; background: var(--color-primary); color: #fff;
+          border: none; border-radius: 9999px; padding: 13px;
           font-weight: 700; font-size: 15px; cursor: pointer;
           display: flex; align-items: center; justify-content: center; gap: 8px;
           transition: background .15s;
         }
-        .btn-export:hover:not(:disabled) { background: #86efac; }
+        .btn-export:hover:not(:disabled) { background: var(--color-primary-dark); }
         .btn-export:disabled { opacity: .5; cursor: not-allowed; }
         .spinner {
           width: 16px; height: 16px; border-radius: 50%;
@@ -190,7 +190,7 @@ export default function ExportPanel() {
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .export-privacy { font-size: 11px; color: '#52525b'; margin: 0; text-align: center; }
+        .export-privacy { font-size: 11px; color: var(--color-text-secondary); margin: 0; text-align: center; }
       `}</style>
     </div>
   );

@@ -112,7 +112,7 @@ export function SettingsForm({ initialSettings, onSaved }: SettingsFormProps) {
   const macroTotal = settings.macroPct.protein + settings.macroPct.fat + settings.macroPct.carbs;
 
   return (
-    <div className="space-y-6">
+    <div className="settings-form-shell space-y-6">
       {/* ── Unidades ── */}
       <Card>
         <CardHeader>
@@ -286,6 +286,14 @@ export function SettingsForm({ initialSettings, onSaved }: SettingsFormProps) {
       <Button onClick={handleSave} loading={loading} fullWidth size="lg">
         {saved ? "✓ Guardado" : "Guardar configuración"}
       </Button>
+      <style jsx>{`
+        :global(.settings-form-shell > div),
+        :global(.settings-form-shell > section) {
+          background: var(--color-surface-2);
+          box-shadow: none;
+          border-radius: 1rem;
+        }
+      `}</style>
     </div>
   );
 }
