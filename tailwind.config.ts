@@ -12,24 +12,24 @@ const config: Config = {
       colors: {
         // Fondos y superficies
         surface: {
-          base: "#080c14",
-          raised: "#0e1421",
-          overlay: "#141b2d",
-          border: "#1e2840",
-          muted: "#232e47",
+          base: "#ffffff",
+          raised: "#f7f8f7",
+          overlay: "#f7f8f7",
+          border: "#edeeed",
+          muted: "#edeeed",
         },
         // Acento principal — verde clínico
         accent: {
-          DEFAULT: "#00d4aa",
-          dim: "#00a888",
-          muted: "rgba(0,212,170,0.12)",
-          glow: "rgba(0,212,170,0.25)",
+          DEFAULT: "#3dbb6e",
+          dim: "#2e9959",
+          muted: "rgba(61,187,110,0.12)",
+          glow: "rgba(61,187,110,0.18)",
         },
         // Texto
         ink: {
-          primary: "#e8edf5",
-          secondary: "#8896ae",
-          muted: "#4a5670",
+          primary: "#1a1f1c",
+          secondary: "#8a9088",
+          muted: "#b8bdb9",
         },
         // Semáforo macro
         macro: {

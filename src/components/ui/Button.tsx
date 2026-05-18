@@ -15,19 +15,18 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<Variant, string> = {
   primary: [
-    "bg-accent text-surface-base font-semibold",
-    "hover:bg-accent-dim active:scale-[0.98]",
-    "shadow-accent-glow hover:shadow-none",
-    "disabled:bg-accent/40 disabled:cursor-not-allowed",
+    "bg-[var(--color-primary)] text-white font-semibold",
+    "hover:bg-[var(--color-primary-dark)] active:scale-[0.98]",
+    "disabled:opacity-50 disabled:cursor-not-allowed",
   ].join(" "),
   secondary: [
-    "bg-surface-overlay text-ink-primary border border-surface-border",
-    "hover:bg-surface-muted hover:border-accent/40",
+    "bg-[var(--color-surface-2)] text-[var(--color-text-primary)] border border-[var(--color-surface-3)]",
+    "hover:bg-[var(--color-surface-3)] hover:border-[var(--color-primary)]/40",
     "active:scale-[0.98]",
   ].join(" "),
   ghost: [
-    "bg-transparent text-ink-secondary",
-    "hover:text-ink-primary hover:bg-surface-raised",
+    "bg-transparent text-[var(--color-text-secondary)]",
+    "hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]",
     "active:scale-[0.98]",
   ].join(" "),
   danger: [
@@ -64,7 +63,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={cx(
           "inline-flex items-center justify-center gap-2",
           "transition-all duration-150 font-display select-none",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)]",
           variantClasses[variant],
           sizeClasses[size],
           fullWidth && "w-full",

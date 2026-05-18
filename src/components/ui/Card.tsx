@@ -9,8 +9,8 @@ export function Card({ glow, className, children, ...props }: CardProps) {
   return (
     <div
       className={cx(
-        "rounded-card bg-surface-raised shadow-card p-4",
-        glow && "shadow-accent-glow border border-accent/20",
+        "rounded-[1rem] bg-[var(--color-surface-2)] p-4 text-[var(--color-text-primary)]",
+        glow && "border border-[var(--color-primary)]/20",
         className
       )}
       {...props}
@@ -45,7 +45,7 @@ export function CardTitle({
 }: HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cx("text-sm font-semibold text-ink-primary", className)}
+      className={cx("text-sm font-semibold text-[var(--color-text-primary)]", className)}
       {...props}
     >
       {children}

@@ -25,7 +25,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="text-xs font-semibold tracking-wide text-ink-secondary uppercase"
+            className="text-xs font-semibold tracking-wide text-[var(--color-text-secondary)] uppercase"
           >
             {label}
           </label>
@@ -33,18 +33,18 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 
         <div
           className={cx(
-            "relative rounded-input bg-surface-overlay",
+            "relative rounded-[1rem] bg-[var(--color-surface-2)]",
             "border transition-all duration-150",
             error
               ? "border-danger/60"
-              : "border-surface-border focus-within:border-accent focus-within:shadow-input-focus"
+              : "border-[var(--color-surface-3)] focus-within:border-[var(--color-primary)]"
           )}
         >
           <select
             ref={ref}
             id={selectId}
             className={cx(
-              "w-full bg-transparent px-3 py-2.5 text-sm text-ink-primary",
+              "w-full bg-transparent px-3 py-2.5 text-sm text-[var(--color-text-primary)]",
               "outline-none appearance-none cursor-pointer",
               "disabled:opacity-50 disabled:cursor-not-allowed",
               className
@@ -55,7 +55,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
               <option
                 key={opt.value}
                 value={opt.value}
-                className="bg-surface-overlay text-ink-primary"
+                className="bg-[var(--color-surface)] text-[var(--color-text-primary)]"
               >
                 {opt.label}
               </option>
@@ -63,7 +63,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           </select>
 
           {/* Flecha personalizada */}
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted text-xs">
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-tertiary)] text-xs">
             ▾
           </span>
         </div>
@@ -73,7 +73,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             <span>⚠</span> {error}
           </p>
         )}
-        {hint && !error && <p className="text-xs text-ink-muted">{hint}</p>}
+        {hint && !error && <p className="text-xs text-[var(--color-text-secondary)]">{hint}</p>}
       </div>
     );
   }

@@ -190,7 +190,12 @@ export function DayView({ date }: DayViewProps) {
       )}
 
       <style jsx>{`
-        .day-view { padding: 1rem 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+        .day-view {
+          padding: 1rem 1.25rem calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + 1.25rem);
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+        }
         .skeleton-card {
           height: 10rem;
           border-radius: 1.25rem;
@@ -261,7 +266,10 @@ export function DayView({ date }: DayViewProps) {
           cursor: pointer; font-size: 0.875rem; padding: 0.25rem;
         }
         .fab {
+          position: sticky;
+          bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + 12px);
           align-self: flex-end;
+          z-index: 10;
           width: 3.5rem; height: 3.5rem; border-radius: 50%;
           background: var(--color-nav-bg); color: #fff; border: none;
           font-size: 1.75rem; line-height: 1; cursor: pointer;

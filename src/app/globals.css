@@ -46,6 +46,10 @@
   --bottom-nav-radius: 28px;
   --shadow-app-container: 0 32px 80px rgba(0, 0, 0, 0.28);
   --shadow-nav-top: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  --z-content: 1;
+  --z-nav: 20;
+  --z-modal-backdrop: 30;
+  --z-modal: 40;
 }
 
 @layer base {
@@ -132,9 +136,9 @@
 
   .app-exterior {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    min-height: 100dvh;
+    height: 100dvh;
     padding: 24px 0;
     background: linear-gradient(160deg, #8c95a3 0%, #7a8494 100%);
   }
@@ -144,7 +148,7 @@
     display: flex;
     flex-direction: column;
     width: min(100%, var(--app-width));
-    height: min(100dvh, var(--app-max-height));
+    height: min(calc(100dvh - 48px), var(--app-max-height));
     background: var(--color-surface);
     border-radius: var(--app-border-radius);
     overflow: hidden;
@@ -152,10 +156,13 @@
   }
 
   .app-content {
+    position: relative;
+    z-index: var(--z-content);
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding-bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + 12px);
+    padding-bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + env(safe-area-inset-bottom, 0px) + 12px);
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -168,9 +175,9 @@
   .bottom-nav {
     position: absolute;
     right: var(--bottom-nav-margin-h);
-    bottom: var(--bottom-nav-margin-b);
+    bottom: calc(var(--bottom-nav-margin-b) + env(safe-area-inset-bottom, 0px));
     left: var(--bottom-nav-margin-h);
-    z-index: 100;
+    z-index: var(--z-nav);
     display: flex;
     height: var(--bottom-nav-height);
     align-items: center;
@@ -179,6 +186,13 @@
     background: var(--color-nav-bg);
     box-shadow: var(--shadow-nav-top);
     padding: 0 8px;
+  }
+
+  .app-modal-root {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-modal-backdrop);
+    pointer-events: none;
   }
 
   .bottom-nav__item {

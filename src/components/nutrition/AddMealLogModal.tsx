@@ -4,6 +4,7 @@
 // Flow: select meal type → search food or recipe → enter grams → save
 
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FoodSearch } from './FoodSearch';
 import BarcodeFlow from '@/components/barcode/BarcodeFlow';
 import type { FoodMaster, MealType } from '@/types/nutrition';
@@ -113,7 +114,13 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
     }
   }
 
-  return (
+  const modalRoot = typeof document !== 'undefined'
+    ? document.getElementById('app-modal-root')
+    : null;
+
+  if (!modalRoot) return null;
+
+  return createPortal(
     <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal">
         <div className="modal__handle" />
@@ -215,16 +222,23 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
 
       <style jsx>{`
         .modal-overlay {
-          position: fixed; inset: 0; z-index: 100;
+          position: absolute; inset: 0; z-index: var(--z-modal-backdrop);
           background: rgba(0,0,0,0.5);
           display: flex; align-items: flex-end;
+          pointer-events: auto;
         }
         .modal {
           position: relative;
-          width: 100%; max-height: 90vh; overflow-y: auto;
+          z-index: var(--z-modal);
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+          max-height: min(78%, calc(100% - 24px));
+          overflow: hidden;
           background: var(--color-surface);
           border-radius: 1.5rem 1.5rem 0 0;
-          padding: 1.5rem 1.25rem 2rem;
+          padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom, 0px));
+          box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.18);
         }
         .modal__handle {
           width: 2.75rem; height: 0.3rem; margin: 0 auto 1rem;
@@ -236,10 +250,26 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
           color: var(--muted, #64748b); cursor: pointer; padding: 0.25rem;
         }
         .modal__title { font-size: 1.25rem; font-weight: 700; margin: 0 0 1.25rem; }
-        .step { display: flex; flex-direction: column; gap: 1rem; }
+        .step {
+          min-height: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          overflow-y: auto;
+          padding-bottom: 0.25rem;
+        }
         .step__label { font-size: 0.875rem; font-weight: 500; color: var(--muted, #64748b); margin: 0; }
         .step__food-name { font-size: 1rem; font-weight: 600; margin: 0; }
-        .step__actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
+        .step__actions {
+          position: sticky;
+          bottom: 0;
+          display: flex;
+          gap: 0.75rem;
+          justify-content: flex-end;
+          margin-top: auto;
+          padding-top: 0.75rem;
+          background: var(--color-surface);
+        }
         .meal-types { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
         .meal-type-btn {
           display: flex; flex-direction: column; align-items: center;
@@ -294,7 +324,16 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
           background: transparent; color: var(--muted, #64748b);
           border: 1.5px solid var(--border, #e2e8f0);
         }
+        .step > .btn {
+          position: sticky;
+          bottom: 0;
+          margin-top: auto;
+          background-clip: padding-box;
+        }
       `}</style>
     </div>
+  ,
+    modalRoot
   );
 }
+

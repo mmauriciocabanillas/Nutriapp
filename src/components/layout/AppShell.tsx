@@ -7,6 +7,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <BottomNav />
+      <div id="app-modal-root" className="app-modal-root" />
     </div>
   );
 }

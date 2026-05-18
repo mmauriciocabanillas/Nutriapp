@@ -34,7 +34,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <body className="app-exterior text-ink-primary font-display antialiased safe-top safe-bottom">
+      <body className="app-exterior text-ink-primary font-display antialiased">
         <ServiceWorkerRegistrar />
         <PushNotificationManager />
         <AppShell>{children}</AppShell>

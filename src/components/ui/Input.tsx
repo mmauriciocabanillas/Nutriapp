@@ -20,7 +20,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-xs font-semibold tracking-wide text-ink-secondary uppercase"
+            className="text-xs font-semibold tracking-wide text-[var(--color-text-secondary)] uppercase"
           >
             {label}
           </label>
@@ -28,15 +28,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div
           className={cx(
-            "flex items-center rounded-input bg-surface-overlay",
+            "flex items-center rounded-[1rem] bg-[var(--color-surface-2)]",
             "border transition-all duration-150",
             error
               ? "border-danger/60 focus-within:border-danger"
-              : "border-surface-border focus-within:border-accent focus-within:shadow-input-focus"
+              : "border-[var(--color-surface-3)] focus-within:border-[var(--color-primary)]"
           )}
         >
           {prefix && (
-            <span className="pl-3 text-ink-muted text-sm select-none">
+            <span className="pl-3 text-[var(--color-text-tertiary)] text-sm select-none">
               {prefix}
             </span>
           )}
@@ -45,8 +45,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cx(
-              "flex-1 bg-transparent px-3 py-2.5 text-sm text-ink-primary",
-              "placeholder:text-ink-muted outline-none font-mono",
+              "flex-1 bg-transparent px-3 py-2.5 text-sm text-[var(--color-text-primary)]",
+              "placeholder:text-[var(--color-text-tertiary)] outline-none font-mono",
               "disabled:opacity-50 disabled:cursor-not-allowed",
               prefix ? "pl-1" : undefined,
               suffix ? "pr-1" : undefined,
@@ -56,7 +56,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           />
 
           {suffix && (
-            <span className="pr-3 text-ink-secondary text-xs select-none font-mono">
+            <span className="pr-3 text-[var(--color-text-secondary)] text-xs select-none font-mono">
               {suffix}
             </span>
           )}
@@ -68,7 +68,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </p>
         )}
         {hint && !error && (
-          <p className="text-xs text-ink-muted">{hint}</p>
+          <p className="text-xs text-[var(--color-text-secondary)]">{hint}</p>
         )}
       </div>
     );
