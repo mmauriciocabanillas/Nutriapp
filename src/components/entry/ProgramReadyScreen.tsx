@@ -56,6 +56,21 @@ export function ProgramReadyScreen({
         </div>
       </section>
 
+      <section className="ready-stats">
+        <div>
+          <span>BMR</span>
+          <strong>{targets.bmr}</strong>
+        </div>
+        <div>
+          <span>TDEE</span>
+          <strong>{targets.tdee}</strong>
+        </div>
+        <div>
+          <span>{targets.deficit < 0 ? "Déficit" : "Superávit"}</span>
+          <strong>{Math.abs(targets.deficit)}</strong>
+        </div>
+      </section>
+
       <section className="ready-card">
         <p>Recomendación nutricional</p>
         <strong>{targets.targetCalories.toLocaleString("es-PE")}</strong>

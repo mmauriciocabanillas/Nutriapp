@@ -1,13 +1,19 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import ExportPanel from '@/components/export/ExportPanel';
 
 export default function ExportPage() {
+  const router = useRouter();
+
   return (
     <main className="export-page">
       <header>
-        <p>Ajustes</p>
-        <h1>Exportar datos</h1>
+        <button onClick={() => router.back()} aria-label="Volver">←</button>
+        <div>
+          <p>Ajustes</p>
+          <h1>Exportar datos</h1>
+        </div>
       </header>
       <ExportPanel />
 
@@ -20,6 +26,18 @@ export default function ExportPage() {
           gap: 1rem;
           background: var(--color-surface);
           color: var(--color-text-primary);
+        }
+        header {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+        header button {
+          width: 38px;
+          height: 38px;
+          border: 0;
+          border-radius: 9999px;
+          background: var(--color-surface-2);
         }
         header p {
           margin: 0 0 4px;

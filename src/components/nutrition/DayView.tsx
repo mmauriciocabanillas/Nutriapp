@@ -4,6 +4,9 @@ import { useState, useEffect, useCallback } from 'react';
 import { AddMealLogModal } from './AddMealLogModal';
 import { FrequentMeals } from './FrequentMeals';
 import { ConfidenceDot } from './ConfidenceDot';
+import { getProfile } from '@/db/queries/profile';
+import { getSettings } from '@/db/queries/settings';
+import { computeTargets } from '@/lib/nutrition';
 import type { MealLog, DaySummary, MealType } from '@/types/nutrition';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ICONS } from '@/types/nutrition';
 
@@ -20,6 +23,7 @@ export function DayView({ date }: DayViewProps) {
   const [error, setError] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [goalKcal, setGoalKcal] = useState<number | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -46,6 +50,15 @@ export function DayView({ date }: DayViewProps) {
 
   useEffect(() => { loadData(); }, [loadData]);
 
+  useEffect(() => {
+    Promise.all([getProfile(), getSettings()])
+      .then(([profile, settings]) => {
+        if (!profile) return;
+        setGoalKcal(computeTargets(profile, settings).targetCalories);
+      })
+      .catch(() => setGoalKcal(null));
+  }, []);
+
   async function handleDelete(id: string) {
     setDeletingId(id);
     await fetch(`/api/meal-logs/${id}`, { method: 'DELETE' });
@@ -63,7 +76,10 @@ export function DayView({ date }: DayViewProps) {
   const grouped = groupByMealType(logs);
   const radius = 46;
   const circ = 2 * Math.PI * radius;
-  const dash = summary && summary.total_kcal > 0 ? 0 : circ;
+  const progressRatio = summary && goalKcal && goalKcal > 0
+    ? Math.min(Math.max(summary.total_kcal / goalKcal, 0), 1)
+    : 0;
+  const dash = circ * (1 - progressRatio);
 
   const reliabilityColor: Record<string, string> = {
     RELIABLE: '#22c55e',
@@ -78,7 +94,7 @@ export function DayView({ date }: DayViewProps) {
       {error && <div className="state-card state-card--error">{error}</div>}
 
       <div className="summary-card">
-        <svg className="ring" viewBox="0 0 100 100">
+        <svg className="ring" viewBox="0 0 100 100" focusable="false" aria-hidden="true">
           <circle cx="50" cy="50" r={radius} className="ring__bg" />
           <circle
             cx="50"
@@ -217,7 +233,15 @@ export function DayView({ date }: DayViewProps) {
           padding: 1.5rem; background: var(--color-primary-light);
           border-radius: 1.5rem;
         }
-        .ring { width: 120px; height: 120px; }
+        .ring {
+          display: block;
+          width: 120px;
+          height: 120px;
+          border: 0;
+          outline: none;
+          overflow: visible;
+        }
+        .ring:focus { outline: none; }
         .ring__bg { fill: none; stroke: rgba(61, 187, 110, 0.18); stroke-width: 8; }
         .ring__fill {
           fill: none; stroke: var(--color-primary); stroke-width: 8;
@@ -266,15 +290,18 @@ export function DayView({ date }: DayViewProps) {
           cursor: pointer; font-size: 0.875rem; padding: 0.25rem;
         }
         .fab {
-          position: sticky;
-          bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + 12px);
-          align-self: flex-end;
+          position: fixed;
+          right: max(calc((100vw - var(--app-width)) / 2 + 20px), 20px);
+          bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + env(safe-area-inset-bottom, 0px) + 24px);
           z-index: 10;
           width: 3.5rem; height: 3.5rem; border-radius: 50%;
           background: var(--color-nav-bg); color: #fff; border: none;
           font-size: 1.75rem; line-height: 1; cursor: pointer;
           display: flex; align-items: center; justify-content: center;
           box-shadow: 0 8px 20px rgba(22, 41, 32, 0.18);
+        }
+        @media (max-width: 430px) {
+          .fab { right: 20px; }
         }
         @keyframes shimmer { to { background-position: -200% 0; } }
       `}</style>

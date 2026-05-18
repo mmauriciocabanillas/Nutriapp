@@ -97,6 +97,12 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
         {loading && <span className="food-search__spinner" aria-label="Buscando…" />}
       </div>
 
+      {!hasSearched && !loading && !error && (
+        <p className="food-search__initial">
+          Escribe al menos 2 letras para buscar alimentos reales.
+        </p>
+      )}
+
       {open && results.length > 0 && (
         <ul className="food-search__results" role="listbox">
           {results.map((food) => (
@@ -196,11 +202,13 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
           border-radius: 9999px; background: var(--color-nav-bg); color: #fff;
         }
         .food-search__empty,
+        .food-search__initial,
         .food-search__warning,
         .food-search__error {
           margin: 0.375rem 0 0;
           font-size: 0.75rem;
         }
+        .food-search__initial { color: var(--color-text-secondary); }
         .food-search__empty { color: var(--color-text-secondary); }
         .food-search__warning { color: #f59e0b; }
         .food-search__error { color: #ef4444; }

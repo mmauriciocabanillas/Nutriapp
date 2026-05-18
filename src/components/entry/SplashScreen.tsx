@@ -13,9 +13,12 @@ export function SplashScreen({ destination }: { destination: string }) {
 
   return (
     <div className="entry-screen entry-screen--splash">
-      <div className="splash-mark">◉</div>
+      <div className="splash-orbit">
+        <div className="splash-mark">◉</div>
+      </div>
       <h1>NutriApp</h1>
       <p>Nutrición precisa, privada y tuya</p>
+      <span>Planificando desde datos reales</span>
     </div>
   );
 }

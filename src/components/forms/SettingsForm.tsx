@@ -252,14 +252,11 @@ export function SettingsForm({ initialSettings, onSaved }: SettingsFormProps) {
         </div>
       </Card>
 
-      {/* ── Notificaciones — placeholder Fase 4 ── */}
+      {/* ── Notificaciones ── */}
       <Card>
         <CardHeader>
           <CardTitle>Notificaciones</CardTitle>
-          <span className="text-[10px] text-ink-muted uppercase tracking-wide border border-surface-border rounded px-1.5 py-0.5">
-            Fase 4
-          </span>
-        </CardHeader>
+          </CardHeader>
         <label className="flex items-center gap-3 cursor-pointer opacity-50 pointer-events-none">
           <div
             className={cx(
@@ -297,3 +294,4 @@ export function SettingsForm({ initialSettings, onSaved }: SettingsFormProps) {
     </div>
   );
 }
+

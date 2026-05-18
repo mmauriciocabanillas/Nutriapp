@@ -287,6 +287,16 @@
     animation: splash-pop 650ms ease both;
   }
 
+  .splash-orbit {
+    display: grid;
+    width: 88px;
+    height: 88px;
+    place-items: center;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
   .entry-screen--splash h1 {
     margin: 0;
     font-size: 30px;
@@ -296,6 +306,12 @@
   .entry-screen--splash p {
     margin: 8px 0 0;
     opacity: 0.78;
+  }
+
+  .entry-screen--splash span {
+    margin-top: 18px;
+    font-size: 12px;
+    opacity: 0.68;
   }
 
   .entry-screen--login,
@@ -431,6 +447,25 @@
     padding: 18px;
   }
 
+  .onboarding-note {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 14px;
+    border-radius: 18px;
+    background: var(--color-primary-light);
+    padding: 14px 16px;
+  }
+
+  .onboarding-note strong {
+    font-size: 13px;
+  }
+
+  .onboarding-note span {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+  }
+
   .entry-screen--preparing h1 {
     margin: 18px 0 6px;
     font-size: 24px;
@@ -488,6 +523,31 @@
 
   .ready-highlight strong {
     font-size: 18px;
+  }
+
+  .ready-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .ready-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 16px;
+    background: var(--color-surface-2);
+    padding: 12px;
+  }
+
+  .ready-stats span {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+  }
+
+  .ready-stats strong {
+    font-size: 16px;
   }
 
   .ready-card {

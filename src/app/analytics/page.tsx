@@ -5,63 +5,43 @@ import { format, addWeeks, subWeeks, addMonths, subMonths } from 'date-fns';
 import { es } from 'date-fns/locale';
 import WeekChart from '@/components/analytics/WeekChart';
 import MonthChart from '@/components/analytics/MonthChart';
-import { BMICard } from '@/components/metrics/BMICard';
-import { getProfile } from '@/db/queries/profile';
 import type { WeekAnalytics, MonthAnalytics } from '@/lib/analytics';
-import type { UserProfile } from '@/db/types';
 import { buildDRIEntries, DEFAULT_DRI } from '@/lib/analytics';
 
-type Tab = 'week' | 'month';
+type Period = 'week' | 'month';
+type Report = 'calories' | 'macros' | 'nutrients';
 
 export default function AnalyticsPage() {
-  const [tab, setTab] = useState<Tab>('week');
+  const [period, setPeriod] = useState<Period>('week');
+  const [report, setReport] = useState<Report>('calories');
   const [refDate, setRefDate] = useState(new Date());
-  const [weekData, setWeekData]   = useState<WeekAnalytics | null>(null);
+  const [weekData, setWeekData] = useState<WeekAnalytics | null>(null);
   const [monthData, setMonthData] = useState<MonthAnalytics | null>(null);
-  const [profile, setProfile]     = useState<UserProfile | null>(null);
-  const [loading, setLoading]     = useState(false);
-  const [error, setError]         = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError('');
-    const dateStr = format(refDate, 'yyyy-MM-dd');
     try {
-      if (tab === 'week') {
-        const res = await fetch(`/api/analytics/week?date=${dateStr}`);
-        if (!res.ok) throw new Error(await res.text());
-        setWeekData(await res.json());
-      } else {
-        const res = await fetch(`/api/analytics/month?date=${dateStr}`);
-        if (!res.ok) throw new Error(await res.text());
-        setMonthData(await res.json());
-      }
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Error al cargar datos');
+      const res = await fetch(`/api/analytics/${period}?date=${format(refDate, 'yyyy-MM-dd')}`);
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      if (period === 'week') setWeekData(data);
+      else setMonthData(data);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Error al cargar datos');
     } finally {
       setLoading(false);
     }
-  }, [tab, refDate]);
+  }, [period, refDate]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
-
   useEffect(() => {
-    getProfile().then(setProfile).catch(() => setProfile(null));
-  }, []);
+    if (period === 'month' && report !== 'calories') setReport('calories');
+  }, [period, report]);
 
-  function prev() {
-    setRefDate(d => tab === 'week' ? subWeeks(d, 1) : subMonths(d, 1));
-  }
-
-  function next() {
-    const now = new Date();
-    setRefDate(d => {
-      const candidate = tab === 'week' ? addWeeks(d, 1) : addMonths(d, 1);
-      return candidate > now ? now : candidate;
-    });
-  }
-
-  const weekDRI = weekData
+  const dri = weekData
     ? buildDRIEntries(
         {
           total_calcium_mg: weekData.avg_calcium_mg,
@@ -71,17 +51,11 @@ export default function AnalyticsPage() {
           total_fiber_g: weekData.avg_fiber_g,
           total_sodium_mg: 0,
         },
-        {
-          kcal: weekData.goal_kcal,
-          protein_g: 0,
-          carbs_g: 0,
-          fat_g: 0,
-          ...DEFAULT_DRI,
-        }
+        { kcal: weekData.goal_kcal, protein_g: 0, carbs_g: 0, fat_g: 0, ...DEFAULT_DRI }
       )
-    : undefined;
+    : [];
 
-  const periodLabel = tab === 'week'
+  const periodLabel = period === 'week'
     ? weekData
       ? `${format(new Date(weekData.week_start), 'd MMM', { locale: es })} – ${format(new Date(weekData.week_end), 'd MMM yyyy', { locale: es })}`
       : format(refDate, "'Semana del' d 'de' MMMM yyyy", { locale: es })
@@ -89,143 +63,44 @@ export default function AnalyticsPage() {
 
   return (
     <main className="analytics-page">
-      <header>
-        <p>Reportes</p>
-        <h1>Análisis</h1>
-      </header>
-
-      <div className="tabs">
-        {(['week', 'month'] as Tab[]).map((item) => (
-          <button
-            key={item}
-            className={`tab ${tab === item ? 'active' : ''}`}
-            onClick={() => setTab(item)}
-          >
-            {item === 'week' ? 'Semana' : 'Mes'}
-          </button>
-        ))}
+      <header><p>Reportes</p><h1>Análisis</h1></header>
+      <div className="pill-tabs">
+        <button className={period === 'week' ? 'active' : ''} onClick={() => setPeriod('week')}>Semana</button>
+        <button className={period === 'month' ? 'active' : ''} onClick={() => setPeriod('month')}>Mes</button>
       </div>
-
       <div className="period-nav">
-        <button className="nav-arrow" onClick={prev} aria-label="Anterior">‹</button>
-        <span className="period-label">{periodLabel}</span>
-        <button className="nav-arrow" onClick={next} aria-label="Siguiente">›</button>
+        <button onClick={() => setRefDate((date) => period === 'week' ? subWeeks(date, 1) : subMonths(date, 1))}>‹</button>
+        <span>{periodLabel}</span>
+        <button onClick={() => setRefDate((date) => {
+          const candidate = period === 'week' ? addWeeks(date, 1) : addMonths(date, 1);
+          return candidate > new Date() ? new Date() : candidate;
+        })}>›</button>
       </div>
-
-      <div className="analytics-content">
-        {loading && (
-          <div className="analytics-loading">
-            <span className="spinner" />
-            <span>Cargando datos…</span>
-          </div>
-        )}
-        {error && !loading && (
-          <div className="analytics-error">
-            <p>{error}</p>
-            <button onClick={fetchData}>Reintentar</button>
-          </div>
-        )}
-        {!loading && !error && tab === 'week' && weekData && (
-          <WeekChart data={weekData} dri={weekDRI} />
-        )}
-        {!loading && !error && tab === 'month' && monthData && (
-          <MonthChart data={monthData} />
-        )}
-      </div>
-
-      {profile && (
-        <BMICard weightKg={profile.weightKg} heightCm={profile.heightCm} />
+      {period === 'week' && (
+        <div className="pill-tabs">
+          {(['calories', 'macros', 'nutrients'] as Report[]).map((item) => (
+            <button key={item} className={report === item ? 'active' : ''} onClick={() => setReport(item)}>
+              {item === 'calories' ? 'Calorías' : item === 'macros' ? 'Macros' : 'Nutrientes'}
+            </button>
+          ))}
+        </div>
       )}
-
+      {loading && <p className="state">Cargando datos…</p>}
+      {error && !loading && <p className="state error">{error}</p>}
+      {!loading && !error && period === 'week' && weekData && <WeekChart data={weekData} dri={dri} view={report} />}
+      {!loading && !error && period === 'month' && monthData && <MonthChart data={monthData} />}
       <style jsx>{`
-        .analytics-page {
-          min-height: 100%;
-          padding: 1.25rem;
-          display: flex;
-          flex-direction: column;
-          gap: 1rem;
-          background: var(--color-surface);
-          color: var(--color-text-primary);
-        }
-        header p {
-          margin: 0 0 4px;
-          color: var(--color-text-secondary);
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: .12em;
-          text-transform: uppercase;
-        }
-        header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-        .tabs {
-          display: flex;
-          background: var(--color-surface-2);
-          border-radius: 9999px;
-          padding: 4px;
-          gap: 4px;
-        }
-        .tab {
-          flex: 1;
-          border: none;
-          background: transparent;
-          color: var(--color-text-secondary);
-          font-size: 14px;
-          font-weight: 600;
-          padding: 10px;
-          border-radius: 9999px;
-        }
-        .tab.active {
-          background: var(--color-primary);
-          color: #fff;
-        }
-        .period-nav {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-        }
-        .nav-arrow {
-          border: 1px solid var(--color-surface-3);
-          background: var(--color-surface-2);
-          color: var(--color-text-primary);
-          font-size: 22px;
-          border-radius: 9999px;
-          padding: 4px 14px;
-        }
-        .period-label {
-          flex: 1;
-          text-align: center;
-          text-transform: capitalize;
-          font-size: 15px;
-          font-weight: 600;
-        }
-        .analytics-content { min-height: 300px; }
-        .analytics-loading,
-        .analytics-error {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 12px;
-          padding: 48px 0;
-          color: var(--color-text-secondary);
-          font-size: 14px;
-        }
-        .analytics-error { color: #ef4444; }
-        .analytics-error button {
-          border: 0;
-          border-radius: 9999px;
-          background: var(--color-surface-2);
-          color: var(--color-text-primary);
-          padding: 8px 20px;
-        }
-        .spinner {
-          width: 24px;
-          height: 24px;
-          border-radius: 50%;
-          border: 2px solid var(--color-surface-3);
-          border-top-color: var(--color-primary);
-          animation: spin .7s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        .analytics-page { min-height: 100%; padding: 20px; display: flex; flex-direction: column; gap: 16px; color: var(--color-text-primary); }
+        header p { margin: 0 0 4px; color: var(--color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+        header h1 { margin: 0; font-size: 26px; }
+        .pill-tabs { display: flex; gap: 6px; border-radius: 9999px; background: var(--color-surface-2); padding: 4px; }
+        .pill-tabs button { flex: 1; border: 0; border-radius: 9999px; background: transparent; color: var(--color-text-secondary); padding: 10px; font-size: 13px; font-weight: 600; }
+        .pill-tabs .active { background: var(--color-nav-bg); color: #fff; }
+        .period-nav { display: flex; align-items: center; gap: 10px; }
+        .period-nav button { border: 0; border-radius: 9999px; background: var(--color-surface-2); padding: 6px 14px; font-size: 20px; }
+        .period-nav span { flex: 1; text-align: center; font-weight: 600; text-transform: capitalize; }
+        .state { margin: 0; border-radius: 16px; background: var(--color-surface-2); padding: 16px; color: var(--color-text-secondary); }
+        .state.error { background: #fef2f2; color: #dc2626; }
       `}</style>
     </main>
   );

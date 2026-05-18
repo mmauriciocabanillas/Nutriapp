@@ -12,12 +12,12 @@ const NAV_ITEMS = [
   { href: "/settings", label: "Perfil", icon: UserRound },
 ] as const;
 
-const HIDDEN_ON = ["/login", "/onboarding", "/offline"];
+const VISIBLE_ON = ["/dashboard", "/diary", "/recipes", "/analytics", "/settings"];
 
 export function BottomNav() {
   const pathname = usePathname();
 
-  if (HIDDEN_ON.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
+  if (!VISIBLE_ON.includes(pathname)) {
     return null;
   }
 

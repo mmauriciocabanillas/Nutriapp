@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 
 export interface BarcodeScannerProps {
@@ -86,7 +87,13 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
     }
   };
 
-  return (
+  const modalRoot = typeof document !== 'undefined'
+    ? document.getElementById('app-modal-root')
+    : null;
+
+  if (!modalRoot) return null;
+
+  return createPortal(
     <div className="scanner-overlay">
       <div className="scanner-container">
         {/* Header */}
@@ -155,12 +162,13 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
 
       <style jsx>{`
         .scanner-overlay {
-          position: fixed; inset: 0; z-index: 9999;
+          position: absolute; inset: 0; z-index: var(--z-modal);
           background: rgba(0,0,0,.72);
           display: flex; align-items: center; justify-content: center;
+          pointer-events: auto;
         }
         .scanner-container {
-          width: 100%; max-width: 390px; min-height: 100dvh;
+          width: 100%; height: 100%;
           display: flex; flex-direction: column;
           background: #000; overflow: hidden;
         }
@@ -249,5 +257,7 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
         }
       `}</style>
     </div>
+  ,
+    modalRoot
   );
 }

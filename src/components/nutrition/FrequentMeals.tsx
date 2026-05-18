@@ -39,7 +39,10 @@ export function FrequentMeals({ date, onApplied }: FrequentMealsProps) {
 
   return (
     <div className="frequent">
-      <p className="frequent__title">Tus comidas frecuentes</p>
+      <div className="frequent__head">
+        <p className="frequent__title">Frecuentes reales</p>
+        <span>Basado en hábitos registrados</span>
+      </div>
       <div className="frequent__list">
         {habits.map((h) => (
           <button
@@ -61,10 +64,12 @@ export function FrequentMeals({ date, onApplied }: FrequentMealsProps) {
 
       <style jsx>{`
         .frequent { display: flex; flex-direction: column; gap: 0.5rem; }
+        .frequent__head { display: flex; flex-direction: column; gap: 2px; }
         .frequent__title {
           font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
           letter-spacing: 0.05em; color: var(--color-text-secondary); margin: 0;
         }
+        .frequent__head span { color: var(--color-text-secondary); font-size: 0.72rem; }
         .frequent__list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
         .habit-chip {
           display: inline-flex; align-items: center; gap: 0.375rem;

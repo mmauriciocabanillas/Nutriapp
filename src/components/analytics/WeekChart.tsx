@@ -1,202 +1,119 @@
 'use client';
-/**
- * src/components/analytics/WeekChart.tsx
- * Gráfico de calorías vs meta + macros para la semana.
- * Usa recharts (ya incluido en el stack).
- */
 
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ReferenceLine, ResponsiveContainer, Cell,
-} from 'recharts';
-import type { WeekAnalytics, DRIEntry } from '@/lib/analytics';
-
-// ─── Props ────────────────────────────────────────────────────────────────────
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer, Cell } from 'recharts';
+import type { DRIEntry, WeekAnalytics } from '@/lib/analytics';
 
 interface WeekChartProps {
   data: WeekAnalytics;
   dri?: DRIEntry[];
+  view?: 'calories' | 'macros' | 'nutrients';
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function pct(val: number, goal: number) {
-  if (!goal) return 0;
-  return Math.round((val / goal) * 100);
-}
-
-const BAR_COLOR_OK   = '#4ade80';
-const BAR_COLOR_HIGH = '#f97316';
-const BAR_COLOR_NONE = '#27272a';
-
-// ─── Componente ───────────────────────────────────────────────────────────────
-
-export default function WeekChart({ data, dri }: WeekChartProps) {
-  const chartData = data.days.map(d => ({
-    label:    d.label.charAt(0).toUpperCase() + d.label.slice(1),
-    kcal:     d.kcal ?? 0,
-    goal:     d.goal_kcal,
-    reliable: d.is_reliable,
-    has_data: d.has_data,
+export default function WeekChart({ data, dri = [], view = 'calories' }: WeekChartProps) {
+  const chartData = data.days.map((day) => ({
+    label: day.label.charAt(0).toUpperCase() + day.label.slice(1),
+    kcal: day.kcal ?? 0,
+    goal: day.goal_kcal,
+    hasData: day.has_data,
   }));
 
   return (
-    <div className="week-chart-root">
-      {/* ── Cabecera de resumen ── */}
-      <div className="week-summary-strip">
-        <SummaryCell label="Prom. calorías"   value={`${Math.round(data.avg_kcal)} kcal`} />
-        <SummaryCell label="Meta"             value={`${data.goal_kcal} kcal`} />
-        <SummaryCell label="Días fiables"     value={`${data.reliable_days} / ${data.total_logged_days}`} />
-        <SummaryCell label="Prom. proteínas"  value={`${Math.round(data.avg_protein_g)} g`} />
+    <div className="week-root">
+      <div className="summary-grid">
+        <Summary label="Promedio" value={`${Math.round(data.avg_kcal)} kcal`} />
+        <Summary label="Meta" value={`${data.goal_kcal} kcal`} />
+        <Summary label="Días" value={`${data.total_logged_days}/7`} />
+        <Summary label="Proteína" value={`${Math.round(data.avg_protein_g)} g`} />
       </div>
 
-      {/* ── Barra de calorías vs meta ── */}
-      <section className="week-section">
-        <h3 className="section-title">Calorías vs meta diaria</h3>
-        <ResponsiveContainer width="100%" height={200}>
-          <BarChart data={chartData} margin={{ top: 10, right: 8, left: -10, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-            <XAxis dataKey="label" tick={{ fill: '#71717a', fontSize: 12 }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fill: '#71717a', fontSize: 11 }} axisLine={false} tickLine={false} />
-            <ReferenceLine y={data.goal_kcal} stroke="#a1a1aa" strokeDasharray="4 3" label="" />
-            <Tooltip
-              contentStyle={{ background: '#18181b', border: '1px solid #27272a', borderRadius: 8 }}
-              labelStyle={{ color: '#a1a1aa', fontSize: 12 }}
-              formatter={(value, _name, item) => {
-                const v = typeof value === 'number' ? value : Number(value ?? 0);
-                const goal = Number((item as { payload?: { goal?: number } }).payload?.goal ?? 1);
-                return [`${v} kcal (${pct(v, goal)}%)`, 'Ingerido'];
-              }}
-            />
-            <Bar dataKey="kcal" radius={[4, 4, 0, 0]} maxBarSize={40}>
-              {chartData.map((d, i) => (
-                <Cell
-                  key={i}
-                  fill={
-                    !d.has_data        ? BAR_COLOR_NONE  :
-                    d.kcal > d.goal * 1.1 ? BAR_COLOR_HIGH :
-                    BAR_COLOR_OK
-                  }
-                  opacity={d.has_data ? 1 : 0.3}
-                />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-        <p className="chart-legend">
-          <span style={{ color: BAR_COLOR_OK  }}>■</span> Dentro de meta &nbsp;
-          <span style={{ color: BAR_COLOR_HIGH }}>■</span> Exceso &nbsp;
-          <span style={{ color: '#a1a1aa', fontStyle: 'italic' }}>— línea = meta</span>
-        </p>
-      </section>
+      {view === 'calories' && (
+        <section>
+          <h3>Calorías vs meta</h3>
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={chartData} margin={{ top: 10, right: 8, left: -16, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#edeeed" vertical={false} />
+              <XAxis dataKey="label" tick={{ fill: '#8a9088', fontSize: 12 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: '#8a9088', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <ReferenceLine y={data.goal_kcal} stroke="#8a9088" strokeDasharray="4 3" />
+              <Tooltip contentStyle={{ background: '#fff', border: '1px solid #edeeed', borderRadius: 12 }} />
+              <Bar dataKey="kcal" radius={[6, 6, 0, 0]} maxBarSize={34}>
+                {chartData.map((day, index) => (
+                  <Cell key={index} fill={!day.hasData ? '#edeeed' : day.kcal > day.goal * 1.1 ? '#f5a623' : '#3dbb6e'} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </section>
+      )}
 
-      {/* ── Macros promedio ── */}
-      <section className="week-section">
-        <h3 className="section-title">Macros promedio (g)</h3>
-        <div className="macro-bars">
-          <MacroBar label="Proteínas" value={data.avg_protein_g} color="#818cf8" />
-          <MacroBar label="Carbos"    value={data.avg_carbs_g}   color="#fbbf24" />
-          <MacroBar label="Grasas"    value={data.avg_fat_g}     color="#f97316" />
-          <MacroBar label="Fibra"     value={data.avg_fiber_g}   color="#4ade80" />
-        </div>
-      </section>
+      {view === 'macros' && (
+        <section>
+          <h3>Macros promedio</h3>
+          <Macro label="Proteína" value={data.avg_protein_g} color="#9b59b6" />
+          <Macro label="Carbos" value={data.avg_carbs_g} color="#e85555" />
+          <Macro label="Grasas" value={data.avg_fat_g} color="#f5a623" />
+          <Macro label="Fibra" value={data.avg_fiber_g} color="#3dbb6e" />
+        </section>
+      )}
 
-      {/* ── DRI ── */}
-      {dri && dri.length > 0 && (
-        <section className="week-section">
-          <h3 className="section-title">DRI — promedio semanal vs recomendación</h3>
+      {view === 'nutrients' && (
+        <section>
+          <h3>Nutrientes</h3>
           <div className="dri-list">
-            {dri.map(entry => (
-              <DRIRow key={entry.key} entry={entry} />
+            {dri.map((entry) => (
+              <div key={entry.key}>
+                <span>{entry.label}</span>
+                <b>{entry.intake.toFixed(1)} / {entry.target} {entry.unit}</b>
+                <i><em style={{ width: `${Math.min(entry.pct, 100)}%` }} /></i>
+              </div>
             ))}
           </div>
         </section>
       )}
 
       <style jsx>{`
-        .week-chart-root {
-          display: flex; flex-direction: column; gap: 20px;
-        }
-        .week-summary-strip {
-          display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-        }
-        .week-section { display: flex; flex-direction: column; gap: 10px; }
-        .section-title {
-          font-size: 13px; font-weight: 600; color: #71717a;
-          text-transform: uppercase; letter-spacing: .04em; margin: 0;
-        }
-        .chart-legend { font-size: 11px; color: #52525b; margin: 2px 0 0; }
-
-        /* Macros */
-        .macro-bars { display: flex; flex-direction: column; gap: 8px; }
-
-        /* DRI */
-        .dri-list { display: flex; flex-direction: column; gap: 10px; }
+        .week-root { display: flex; flex-direction: column; gap: 18px; }
+        .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        section { display: flex; flex-direction: column; gap: 10px; border-radius: 20px; background: var(--color-surface-2); padding: 16px; }
+        h3 { margin: 0; color: var(--color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+        .dri-list { display: flex; flex-direction: column; gap: 12px; }
+        .dri-list div { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+        .dri-list span { color: var(--color-text-secondary); font-size: 13px; }
+        .dri-list b { font-size: 12px; }
+        .dri-list i { grid-column: 1 / -1; height: 6px; overflow: hidden; border-radius: 9999px; background: var(--color-surface-3); }
+        .dri-list em { display: block; height: 100%; border-radius: inherit; background: var(--color-primary); }
       `}</style>
     </div>
   );
 }
 
-// ─── Sub-componentes ──────────────────────────────────────────────────────────
-
-function SummaryCell({ label, value }: { label: string; value: string }) {
+function Summary({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{
-      background: '#18181b', border: '1px solid #27272a', borderRadius: 10,
-      padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 4,
-    }}>
-      <span style={{ fontSize: 11, color: '#52525b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.04em' }}>
-        {label}
-      </span>
-      <span style={{ fontSize: 16, fontWeight: 700, color: '#f4f4f5' }}>{value}</span>
+    <div className="summary">
+      <span>{label}</span>
+      <strong>{value}</strong>
+      <style jsx>{`
+        .summary { display: flex; flex-direction: column; gap: 4px; border-radius: 18px; background: var(--color-surface-2); padding: 12px; }
+        span { color: var(--color-text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+        strong { font-size: 16px; }
+      `}</style>
     </div>
   );
 }
 
-function MacroBar({ label, value, color }: { label: string; value: number; color: string }) {
-  const maxG = 400; // referencia visual
-  const w    = Math.min(Math.round((value / maxG) * 100), 100);
+function Macro({ label, value, color }: { label: string; value: number; color: string }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <span style={{ width: 72, fontSize: 12, color: '#71717a', flexShrink: 0 }}>{label}</span>
-      <div style={{
-        flex: 1, height: 8, background: '#27272a', borderRadius: 4, overflow: 'hidden',
-      }}>
-        <div style={{
-          width: `${w}%`, height: '100%', background: color, borderRadius: 4,
-          transition: 'width .4s ease',
-        }} />
-      </div>
-      <span style={{ width: 48, fontSize: 12, color: '#a1a1aa', textAlign: 'right', flexShrink: 0 }}>
-        {value.toFixed(1)} g
-      </span>
+    <div className="macro">
+      <span>{label}</span>
+      <i><b style={{ width: `${Math.min((value / 400) * 100, 100)}%`, background: color }} /></i>
+      <strong>{value.toFixed(1)} g</strong>
+      <style jsx>{`
+        .macro { display: grid; grid-template-columns: 72px 1fr 52px; gap: 10px; align-items: center; }
+        span, strong { font-size: 12px; }
+        span { color: var(--color-text-secondary); }
+        i { height: 8px; overflow: hidden; border-radius: 9999px; background: var(--color-surface-3); }
+        b { display: block; height: 100%; border-radius: inherit; }
+      `}</style>
     </div>
   );
 }
-
-const DRI_COLORS: Record<string, string> = {
-  ok: '#4ade80', low: '#fbbf24', high: '#f87171',
-};
-
-function DRIRow({ entry }: { entry: DRIEntry }) {
-  const color = DRI_COLORS[entry.status];
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: 13, color: '#a1a1aa' }}>{entry.label}</span>
-        <span style={{ fontSize: 12, color, fontWeight: 600 }}>
-          {entry.intake.toFixed(1)} / {entry.target} {entry.unit}
-          &nbsp;({entry.pct}%)
-        </span>
-      </div>
-      <div style={{ height: 6, background: '#27272a', borderRadius: 3, overflow: 'hidden' }}>
-        <div style={{
-          width: `${Math.min(entry.pct, 100)}%`, height: '100%',
-          background: color, borderRadius: 3, transition: 'width .4s ease',
-        }} />
-      </div>
-    </div>
-  );
-}
-
-export type { DRIEntry };

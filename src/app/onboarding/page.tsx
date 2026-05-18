@@ -68,7 +68,7 @@ export default function OnboardingPage() {
 
       {/* Pasos visuales */}
       <div className="onboarding-progress">
-        {["Biométricos", "Actividad", "Salud"].map((step, i) => (
+        {["Perfil", "Objetivo", "Salud"].map((step, i) => (
           <div key={step}>
             <span className={i === 0 ? "active" : ""} />
             <p>{step}</p>
@@ -88,6 +88,11 @@ export default function OnboardingPage() {
             <div className="h-6 w-6 rounded-full border-2 border-accent border-t-transparent animate-spin" />
           </div>
         )}
+      </div>
+
+      <div className="onboarding-note">
+        <strong>Qué calcularemos</strong>
+        <span>Calorías objetivo, macros y ajustes según tu perfil real.</span>
       </div>
     </div>
   );

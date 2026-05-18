@@ -6,7 +6,8 @@ import { SettingsForm } from "@/components/forms/SettingsForm";
 import { getSettings } from "@/db/queries/settings";
 import { getProfile } from "@/db/queries/profile";
 import { PushSettingsToggle } from "@/components/push/PushNotificationManager";
-import { BMIChip } from "@/components/metrics/BMIChip";
+import { fmtHeight, fmtWeight } from "@/lib/utils";
+import { ACTIVITY_LABELS, computeTargets } from "@/lib/nutrition";
 import type { UserProfile, UserSettings } from "@/db/types";
 
 export default function SettingsPage() {
@@ -14,6 +15,7 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const targets = profile && settings ? computeTargets(profile, settings) : null;
 
   useEffect(() => {
     Promise.all([getSettings(), getProfile()])
@@ -25,116 +27,75 @@ export default function SettingsPage() {
   }, []);
 
   return (
-    <div className="settings-page">
-      <header className="settings-header">
+    <main className="settings-page">
+      <header>
         <button onClick={() => router.back()} aria-label="Volver">←</button>
-        <div>
-          <p>Ajustes</p>
-          <h1>Configuración</h1>
-        </div>
+        <div><p>Perfil</p><h1>Configuración</h1></div>
       </header>
-
-      {error ? (
-        <div className="settings-error">Error cargando configuración: {error}</div>
-      ) : settings ? (
-        <div className="settings-content">
+      {error && <p className="state error">Error cargando configuración: {error}</p>}
+      {!error && !settings && <p className="state">Cargando configuración…</p>}
+      {!error && settings && (
+        <>
           {profile && (
-            <BMIChip weightKg={profile.weightKg} heightCm={profile.heightCm} />
+            <section className="profile-card">
+              <div className="profile-head">
+                <div className="avatar">{profile.sex === 'female' ? '♀' : '♂'}</div>
+                <div>
+                  <h2>Tu perfil</h2>
+                  <p>{profile.age} años · {ACTIVITY_LABELS[profile.activityLevel]}</p>
+                </div>
+              </div>
+              <div className="profile-grid">
+                <span>Peso <b>{fmtWeight(profile.weightKg, settings.weightUnit)}</b></span>
+                <span>Talla <b>{fmtHeight(profile.heightCm, settings.heightUnit)}</b></span>
+                <span>Objetivo <b>{profile.goal === 'cut' ? 'Bajar' : profile.goal === 'bulk' ? 'Ganar' : 'Mantener'}</b></span>
+              </div>
+            </section>
+          )}
+          {profile && targets && (
+            <section className="recommendation-card">
+              <h2>Recomendación nutricional</h2>
+              <strong>{targets.targetCalories}</strong>
+              <span>kcal / día</span>
+              <div>
+                <em>Proteína {targets.macros.proteinG}g</em>
+                <em>Carbos {targets.macros.carbsG}g</em>
+                <em>Grasas {targets.macros.fatG}g</em>
+              </div>
+            </section>
           )}
           <SettingsForm initialSettings={settings} />
-          <section className="settings-extra">
-            <h2>Notificaciones</h2>
-            <PushSettingsToggle />
+          <section className="extra-card">
+            <h2>App</h2>
+            <div className="row"><span>Notificaciones</span><PushSettingsToggle /></div>
+            <button onClick={() => router.push("/settings/export")}>Exportar datos →</button>
           </section>
-          <button className="export-link" onClick={() => router.push("/settings/export")}>
-            Exportar datos →
-          </button>
-        </div>
-      ) : (
-        <div className="settings-loading">
-          <div />
-        </div>
+        </>
       )}
-
       <style jsx>{`
-        .settings-page {
-          min-height: 100%;
-          padding: 1.25rem;
-          background: var(--color-surface);
-          color: var(--color-text-primary);
-        }
-        .settings-header {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          margin-bottom: 20px;
-        }
-        .settings-header button {
-          width: 36px;
-          height: 36px;
-          border: 1px solid var(--color-surface-3);
-          border-radius: 9999px;
-          background: var(--color-surface-2);
-        }
-        .settings-header p {
-          margin: 0 0 3px;
-          color: var(--color-text-secondary);
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: .12em;
-          text-transform: uppercase;
-        }
-        .settings-header h1 {
-          margin: 0;
-          font-size: 1.5rem;
-          font-weight: 700;
-        }
-        .settings-content {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-        }
-        .settings-extra {
-          border-radius: 1rem;
-          background: var(--color-surface-2);
-          padding: 1rem;
-        }
-        .settings-extra h2 {
-          margin: 0 0 12px;
-          font-size: 14px;
-          font-weight: 600;
-        }
-        .export-link {
-          border: 0;
-          border-radius: 9999px;
-          background: var(--color-nav-bg);
-          color: #fff;
-          padding: 0.9rem 1rem;
-          font-weight: 600;
-        }
-        .settings-error {
-          border-radius: 1rem;
-          background: #fef2f2;
-          color: #dc2626;
-          padding: 1rem;
-          font-size: .875rem;
-        }
-        .settings-loading {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          height: 8rem;
-        }
-        .settings-loading div {
-          width: 1.5rem;
-          height: 1.5rem;
-          border-radius: 9999px;
-          border: 2px solid var(--color-surface-3);
-          border-top-color: var(--color-primary);
-          animation: spin .7s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        .settings-page { min-height: 100%; padding: 20px; display: flex; flex-direction: column; gap: 16px; color: var(--color-text-primary); }
+        header { display: flex; align-items: center; gap: 12px; }
+        header button { width: 38px; height: 38px; border: 0; border-radius: 9999px; background: var(--color-surface-2); }
+        header p { margin: 0 0 3px; color: var(--color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+        header h1 { margin: 0; font-size: 24px; }
+        .profile-card, .extra-card, .recommendation-card { display: flex; flex-direction: column; gap: 12px; border-radius: 20px; background: var(--color-surface-2); padding: 16px; }
+        .profile-head { display: flex; align-items: center; gap: 12px; }
+        .avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary-dark); font-weight: 700; }
+        .profile-card h2, .extra-card h2 { margin: 0; font-size: 16px; }
+        .profile-card p { margin: 2px 0 0; color: var(--color-text-secondary); font-size: 13px; }
+        .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .profile-grid span { display: flex; flex-direction: column; gap: 4px; color: var(--color-text-secondary); font-size: 11px; }
+        .profile-grid b { color: var(--color-text-primary); font-size: 13px; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .recommendation-card h2 { margin: 0; font-size: 16px; }
+        .recommendation-card strong { font-size: 28px; line-height: 1; }
+        .recommendation-card span { color: var(--color-text-secondary); font-size: 12px; }
+        .recommendation-card div { display: flex; flex-wrap: wrap; gap: 8px; }
+        .recommendation-card em { border-radius: 9999px; background: var(--color-surface); padding: 6px 10px; color: var(--color-text-secondary); font-size: 12px; font-style: normal; }
+        .extra-card button { border: 0; border-radius: 9999px; background: var(--color-nav-bg); color: #fff; padding: 12px; font-weight: 600; }
+        .state { margin: 0; border-radius: 16px; background: var(--color-surface-2); padding: 16px; color: var(--color-text-secondary); }
+        .state.error { background: #fef2f2; color: #dc2626; }
       `}</style>
-    </div>
+    </main>
   );
 }
