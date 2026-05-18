@@ -1,10 +1,10 @@
-# 🍎 Nutriapp
+# Nutriapp
 
 Nutriapp is a high-precision nutrition Progressive Web App focused on accurate calorie and macronutrient tracking using evidence-based metabolic calculations and verified nutrition databases.
 
 Built with Next.js, Tailwind CSS, and Supabase, the project prioritizes privacy, clean UX, and clinically informed nutrition tracking without invasive third-party analytics.
 
-## ✨ Features
+## Features
 
 - Accurate calorie estimation using the Mifflin-St Jeor formula
 - Macronutrient tracking
@@ -15,7 +15,7 @@ Built with Next.js, Tailwind CSS, and Supabase, the project prioritizes privacy,
 - Progressive Web App (PWA) support
 - Secure authentication and database management with Supabase
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - Next.js
 - TypeScript
