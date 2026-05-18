@@ -7,6 +7,7 @@ import { ConfidenceDot } from './ConfidenceDot';
 import { getProfile } from '@/db/queries/profile';
 import { getSettings } from '@/db/queries/settings';
 import { computeTargets } from '@/lib/nutrition';
+import { buildComplianceDay, type ComplianceTargets } from '@/lib/analytics/compliance';
 import type { MealLog, DaySummary, MealType } from '@/types/nutrition';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ICONS } from '@/types/nutrition';
 
@@ -23,7 +24,7 @@ export function DayView({ date }: DayViewProps) {
   const [error, setError] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [goalKcal, setGoalKcal] = useState<number | null>(null);
+  const [complianceTargets, setComplianceTargets] = useState<ComplianceTargets | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -54,9 +55,13 @@ export function DayView({ date }: DayViewProps) {
     Promise.all([getProfile(), getSettings()])
       .then(([profile, settings]) => {
         if (!profile) return;
-        setGoalKcal(computeTargets(profile, settings).targetCalories);
+        const targets = computeTargets(profile, settings);
+        setComplianceTargets({
+          targetCalories: targets.targetCalories,
+          targetProteinG: targets.macros.proteinG,
+        });
       })
-      .catch(() => setGoalKcal(null));
+      .catch(() => setComplianceTargets(null));
   }, []);
 
   async function handleDelete(id: string) {
@@ -76,10 +81,11 @@ export function DayView({ date }: DayViewProps) {
   const grouped = groupByMealType(logs);
   const radius = 46;
   const circ = 2 * Math.PI * radius;
-  const progressRatio = summary && goalKcal && goalKcal > 0
-    ? Math.min(Math.max(summary.total_kcal / goalKcal, 0), 1)
+  const progressRatio = summary && complianceTargets?.targetCalories
+    ? Math.min(Math.max(summary.total_kcal / complianceTargets.targetCalories, 0), 1)
     : 0;
   const dash = circ * (1 - progressRatio);
+  const compliance = buildComplianceDay(date, summary, complianceTargets);
 
   const reliabilityColor: Record<string, string> = {
     RELIABLE: '#22c55e',
@@ -94,6 +100,13 @@ export function DayView({ date }: DayViewProps) {
       {error && <div className="state-card state-card--error">{error}</div>}
 
       <div className="summary-card">
+        <div className={`daily-status daily-status--${compliance.status}`}>
+          {compliance.status === 'complete'
+            ? '✓ Día completo'
+            : compliance.status === 'partial'
+              ? '• Día parcial'
+              : '○ Día vacío'}
+        </div>
         <svg className="ring" viewBox="0 0 100 100" focusable="false" aria-hidden="true">
           <circle cx="50" cy="50" r={radius} className="ring__bg" />
           <circle
@@ -233,6 +246,17 @@ export function DayView({ date }: DayViewProps) {
           padding: 1.5rem; background: var(--color-primary-light);
           border-radius: 1.5rem;
         }
+        .daily-status {
+          align-self: stretch;
+          border-radius: 9999px;
+          padding: 8px 12px;
+          text-align: center;
+          font-size: 12px;
+          font-weight: 600;
+        }
+        .daily-status--empty { background: var(--color-surface); color: var(--color-text-secondary); }
+        .daily-status--partial { background: #fff7ed; color: #c2410c; }
+        .daily-status--complete { background: var(--color-surface); color: var(--color-primary-dark); }
         .ring {
           display: block;
           width: 120px;

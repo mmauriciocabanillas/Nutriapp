@@ -12,6 +12,7 @@ import { getSettings } from "@/db/queries/settings";
 import type { NutritionTargets, UserProfile, UserSettings } from "@/db/types";
 import type { DaySummary, MealLog, MealType } from "@/types/nutrition";
 import { MEAL_TYPE_ICONS, MEAL_TYPE_LABELS } from "@/types/nutrition";
+import type { Habit, Recipe } from "@/types/nutrition";
 
 const MEAL_ORDER: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
 
@@ -26,6 +27,8 @@ export default function DashboardPage() {
   const [targets, setTargets] = useState<NutritionTargets | null>(null);
   const [summary, setSummary] = useState<DaySummary | null>(null);
   const [logs, setLogs] = useState<MealLog[]>([]);
+  const [habits, setHabits] = useState<Habit[]>([]);
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [dayError, setDayError] = useState("");
 
@@ -36,8 +39,10 @@ export default function DashboardPage() {
       getSettings(),
       fetch(`/api/day-summary/${date}`),
       fetch(`/api/meal-logs?date=${date}`),
+      fetch("/api/habits"),
+      fetch("/api/recipes"),
     ])
-      .then(async ([nextProfile, nextSettings, summaryRes, logsRes]) => {
+      .then(async ([nextProfile, nextSettings, summaryRes, logsRes, habitsRes, recipesRes]) => {
         if (!nextProfile) {
           router.push("/onboarding");
           return;
@@ -48,12 +53,16 @@ export default function DashboardPage() {
 
         const summaryData = await summaryRes.json();
         const logsData = await logsRes.json();
-        if (!summaryRes.ok || !logsRes.ok) {
-          setDayError(summaryData.error ?? logsData.error ?? "No se pudo cargar el día");
+        const habitsData = await habitsRes.json();
+        const recipesData = await recipesRes.json();
+        if (!summaryRes.ok || !logsRes.ok || !habitsRes.ok || !recipesRes.ok) {
+          setDayError(summaryData.error ?? logsData.error ?? habitsData.error ?? recipesData.error ?? "No se pudo cargar el día");
           return;
         }
         setSummary(summaryData);
         setLogs(logsData.logs ?? []);
+        setHabits(habitsData.habits ?? []);
+        setRecipes(recipesData.recipes ?? []);
       })
       .catch(() => setDayError("No se pudo cargar el resumen de hoy"))
       .finally(() => setLoading(false));
@@ -142,6 +151,31 @@ export default function DashboardPage() {
         )}
       </section>
 
+      <section className="quick-access">
+        <div className="section-head">
+          <h2>Frecuentes y guardadas</h2>
+          <button onClick={() => router.push("/recipes")}>Ver recetas</button>
+        </div>
+        <div className="quick-grid">
+          <div>
+            <span>Frecuentes</span>
+            {habits.length > 0 ? (
+              habits.slice(0, 2).map((habit) => <b key={habit.id}>{habit.label}</b>)
+            ) : (
+              <em>Aún sin hábitos detectados</em>
+            )}
+          </div>
+          <div>
+            <span>Recetas guardadas</span>
+            {recipes.length > 0 ? (
+              recipes.slice(0, 2).map((recipe) => <b key={recipe.id}>{recipe.name}</b>)
+            ) : (
+              <em>Aún sin recetas guardadas</em>
+            )}
+          </div>
+        </div>
+      </section>
+
       <div className="dashboard-actions">
         <Button onClick={() => router.push("/diary")}>Registrar comida</Button>
         <Button variant="secondary" onClick={() => router.push("/recipes")}>Mis recetas</Button>
@@ -175,6 +209,12 @@ export default function DashboardPage() {
         .meal-list b { font-size: 14px; }
         .meal-list em { color: var(--color-text-secondary); font-size: 12px; font-style: normal; }
         .meal-list strong { grid-row: span 2; font-size: 13px; }
+        .quick-access { display: flex; flex-direction: column; gap: 10px; }
+        .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .quick-grid div { display: flex; flex-direction: column; gap: 6px; border-radius: 18px; background: var(--color-surface-2); padding: 14px; }
+        .quick-grid span { color: var(--color-text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+        .quick-grid b { font-size: 13px; }
+        .quick-grid em { color: var(--color-text-secondary); font-size: 12px; font-style: normal; }
         .dashboard-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .dashboard-loading { min-height: 100%; display: grid; place-items: center; }
         .dashboard-loading span { width: 28px; height: 28px; border: 2px solid var(--color-surface-3); border-top-color: var(--color-primary); border-radius: 50%; animation: spin .7s linear infinite; }

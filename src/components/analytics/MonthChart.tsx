@@ -11,7 +11,10 @@ export default function MonthChart({ data }: { data: MonthAnalytics }) {
     weight_kg: day.weight_kg ?? undefined,
   }));
   const hasWeight = data.days.some((day) => day.weight_kg !== null);
+  const weightDays = data.days.filter((day) => day.weight_kg !== null);
   const hasCalories = data.days.some((day) => day.kcal !== null);
+  const firstWeight = weightDays[0]?.weight_kg ?? null;
+  const latestWeight = weightDays[weightDays.length - 1]?.weight_kg ?? null;
 
   return (
     <div className="month-root">
@@ -37,6 +40,21 @@ export default function MonthChart({ data }: { data: MonthAnalytics }) {
         <p className="legend">
           {data.compliance_days.complete} completos · {data.compliance_days.partial} parciales · {data.compliance_days.empty} vacíos
         </p>
+      </section>
+
+      <section>
+        <h3>Progreso de peso</h3>
+        {weightDays.length === 0 && <p className="meta-state">Aún no hay registros de peso este mes.</p>}
+        {weightDays.length === 1 && latestWeight !== null && (
+          <p className="meta-state">1 registro: {latestWeight} kg. Registra más días para ver tendencia.</p>
+        )}
+        {weightDays.length >= 2 && firstWeight !== null && latestWeight !== null && (
+          <div className="weight-progress">
+            <div><span>Inicio</span><strong>{firstWeight} kg</strong></div>
+            <div><span>Actual</span><strong>{latestWeight} kg</strong></div>
+            <div><span>Cambio</span><strong>{data.weight_change_kg !== null ? `${data.weight_change_kg > 0 ? '+' : ''}${data.weight_change_kg} kg` : '—'}</strong></div>
+          </div>
+        )}
       </section>
 
       {(hasCalories || hasWeight) && (
@@ -69,6 +87,10 @@ export default function MonthChart({ data }: { data: MonthAnalytics }) {
         .empty { background: var(--color-surface); }
         .partial { background: #fed7aa; }
         .complete { background: var(--color-primary); }
+        .weight-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .weight-progress div { display: flex; flex-direction: column; gap: 4px; border-radius: 16px; background: var(--color-surface); padding: 12px; }
+        .weight-progress span { color: var(--color-text-secondary); font-size: 11px; }
+        .weight-progress strong { font-size: 15px; }
       `}</style>
     </div>
   );
