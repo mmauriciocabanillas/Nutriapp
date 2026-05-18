@@ -8,6 +8,7 @@ import {
 } from "date-fns";
 import { es } from "date-fns/locale";
 import type { DaySummary } from "@/types/nutrition";
+import { buildComplianceDay, type ComplianceDay, type ComplianceTargets } from "./compliance";
 
 export interface WeightLog {
   logged_at: string;
@@ -40,12 +41,13 @@ export interface DayPoint {
   date: string;
   label: string;
   kcal: number | null;
-  goal_kcal: number;
+  goal_kcal: number | null;
   protein_g: number;
   carbs_g: number;
   fat_g: number;
   is_reliable: boolean;
   has_data: boolean;
+  compliance: ComplianceDay;
 }
 
 export interface WeekAnalytics {
@@ -58,7 +60,14 @@ export interface WeekAnalytics {
   avg_fat_g: number;
   reliable_days: number;
   total_logged_days: number;
-  goal_kcal: number;
+  goal_kcal: number | null;
+  goal_protein_g: number | null;
+  has_configured_targets: boolean;
+  compliance_days: {
+    empty: number;
+    partial: number;
+    complete: number;
+  };
   avg_calcium_mg: number;
   avg_iron_mg: number;
   avg_potassium_mg: number;
@@ -69,7 +78,7 @@ export interface WeekAnalytics {
 export function buildWeekAnalytics(
   referenceDate: Date,
   summaries: DaySummary[],
-  goalKcal: number
+  targets: ComplianceTargets | null
 ): WeekAnalytics {
   const weekStart = startOfWeek(referenceDate, { weekStartsOn: 1 });
   const weekEnd = endOfWeek(referenceDate, { weekStartsOn: 1 });
@@ -83,12 +92,13 @@ export function buildWeekAnalytics(
       date: key,
       label: format(day, "EEE", { locale: es }).slice(0, 3),
       kcal: summary?.total_kcal ?? null,
-      goal_kcal: goalKcal,
+      goal_kcal: targets?.targetCalories ?? null,
       protein_g: summary?.total_protein_g ?? 0,
       carbs_g: summary?.total_carbs_g ?? 0,
       fat_g: summary?.total_fat_g ?? 0,
       is_reliable: summary?.reliability === "RELIABLE",
       has_data: Boolean(summary),
+      compliance: buildComplianceDay(key, summary, targets),
     };
   });
 
@@ -97,6 +107,14 @@ export function buildWeekAnalytics(
     logged.length
       ? logged.reduce((sum, day) => sum + (pick(byDate[day.date]) ?? 0), 0) / logged.length
       : 0;
+
+  const complianceDays = days.reduce(
+    (acc, day) => {
+      acc[day.compliance.status] += 1;
+      return acc;
+    },
+    { empty: 0, partial: 0, complete: 0 }
+  );
 
   return {
     week_start: format(weekStart, "yyyy-MM-dd"),
@@ -108,7 +126,10 @@ export function buildWeekAnalytics(
     avg_fat_g: avg((s) => s.total_fat_g),
     reliable_days: logged.filter((day) => day.is_reliable).length,
     total_logged_days: logged.length,
-    goal_kcal: goalKcal,
+    goal_kcal: targets?.targetCalories ?? null,
+    goal_protein_g: targets?.targetProteinG ?? null,
+    has_configured_targets: Boolean(targets),
+    compliance_days: complianceDays,
     avg_calcium_mg: avg((s) => s.total_calcium_mg),
     avg_iron_mg: avg((s) => s.total_iron_mg),
     avg_potassium_mg: avg((s) => s.total_potassium_mg),
@@ -122,6 +143,7 @@ export interface MonthDayPoint {
   kcal: number | null;
   weight_kg: number | null;
   is_reliable: boolean;
+  compliance: ComplianceDay;
 }
 
 export interface MonthAnalytics {
@@ -133,14 +155,21 @@ export interface MonthAnalytics {
   weight_change_kg: number | null;
   reliable_days: number;
   total_logged_days: number;
-  goal_kcal: number;
+  goal_kcal: number | null;
+  goal_protein_g: number | null;
+  has_configured_targets: boolean;
+  compliance_days: {
+    empty: number;
+    partial: number;
+    complete: number;
+  };
 }
 
 export function buildMonthAnalytics(
   referenceDate: Date,
   summaries: DaySummary[],
   weightLogs: WeightLog[],
-  goalKcal: number
+  targets: ComplianceTargets | null
 ): MonthAnalytics {
   const monthStart = startOfMonth(referenceDate);
   const monthEnd = endOfMonth(referenceDate);
@@ -156,6 +185,7 @@ export function buildMonthAnalytics(
       kcal: summary?.total_kcal ?? null,
       weight_kg: weights[key] ?? null,
       is_reliable: summary?.reliability === "RELIABLE",
+      compliance: buildComplianceDay(key, summary, targets),
     };
   });
 
@@ -169,6 +199,13 @@ export function buildMonthAnalytics(
     : null;
   const firstWeight = weightDays[0]?.weight_kg ?? null;
   const lastWeight = weightDays[weightDays.length - 1]?.weight_kg ?? null;
+  const complianceDays = days.reduce(
+    (acc, day) => {
+      acc[day.compliance.status] += 1;
+      return acc;
+    },
+    { empty: 0, partial: 0, complete: 0 }
+  );
 
   return {
     month_start: format(monthStart, "yyyy-MM-dd"),
@@ -180,7 +217,10 @@ export function buildMonthAnalytics(
       firstWeight !== null && lastWeight !== null ? +(lastWeight - firstWeight).toFixed(2) : null,
     reliable_days: loggedDays.filter((day) => day.is_reliable).length,
     total_logged_days: loggedDays.length,
-    goal_kcal: goalKcal,
+    goal_kcal: targets?.targetCalories ?? null,
+    goal_protein_g: targets?.targetProteinG ?? null,
+    has_configured_targets: Boolean(targets),
+    compliance_days: complianceDays,
   };
 }
 

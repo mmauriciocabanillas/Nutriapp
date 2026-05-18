@@ -17,10 +17,27 @@ export default function MonthChart({ data }: { data: MonthAnalytics }) {
     <div className="month-root">
       <div className="summary-grid">
         <Summary label="Promedio" value={`${Math.round(data.avg_kcal)} kcal`} />
-        <Summary label="Meta" value={`${data.goal_kcal} kcal`} />
+        <Summary label="Meta" value={data.goal_kcal !== null ? `${data.goal_kcal} kcal` : 'Sin meta'} />
         <Summary label="Peso prom." value={data.avg_weight_kg !== null ? `${data.avg_weight_kg} kg` : '—'} />
         <Summary label="Cambio" value={data.weight_change_kg !== null ? `${data.weight_change_kg > 0 ? '+' : ''}${data.weight_change_kg} kg` : '—'} />
       </div>
+
+      <section>
+        <h3>Cumplimiento mensual</h3>
+        {!data.has_configured_targets && <p className="meta-state">Sin meta configurada.</p>}
+        <div className="month-compliance">
+          {data.days.map((day) => (
+            <span
+              key={day.date}
+              className={day.compliance.status}
+              title={`${day.date}: ${day.compliance.status}`}
+            />
+          ))}
+        </div>
+        <p className="legend">
+          {data.compliance_days.complete} completos · {data.compliance_days.partial} parciales · {data.compliance_days.empty} vacíos
+        </p>
+      </section>
 
       {(hasCalories || hasWeight) && (
         <section>
@@ -31,7 +48,7 @@ export default function MonthChart({ data }: { data: MonthAnalytics }) {
               <XAxis dataKey="label" tick={{ fill: '#8a9088', fontSize: 10 }} axisLine={false} tickLine={false} interval={4} />
               <YAxis yAxisId="kcal" tick={{ fill: '#8a9088', fontSize: 10 }} axisLine={false} tickLine={false} />
               {hasWeight && <YAxis yAxisId="weight" orientation="right" tick={{ fill: '#8a9088', fontSize: 10 }} axisLine={false} tickLine={false} unit=" kg" />}
-              <ReferenceLine yAxisId="kcal" y={data.goal_kcal} stroke="#8a9088" strokeDasharray="4 3" />
+              {data.goal_kcal !== null && <ReferenceLine yAxisId="kcal" y={data.goal_kcal} stroke="#8a9088" strokeDasharray="4 3" />}
               <Tooltip contentStyle={{ background: '#fff', border: '1px solid #edeeed', borderRadius: 12 }} />
               <Legend wrapperStyle={{ fontSize: 12, color: '#8a9088' }} />
               {hasCalories && <Bar yAxisId="kcal" dataKey="kcal" fill="#3dbb6e33" stroke="#3dbb6e" maxBarSize={12} />}
@@ -46,6 +63,12 @@ export default function MonthChart({ data }: { data: MonthAnalytics }) {
         .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
         section { display: flex; flex-direction: column; gap: 10px; border-radius: 20px; background: var(--color-surface-2); padding: 16px; }
         h3 { margin: 0; color: var(--color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+        .meta-state, .legend { margin: 0; color: var(--color-text-secondary); font-size: 12px; }
+        .month-compliance { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .month-compliance span { display: block; aspect-ratio: 1; border-radius: 8px; }
+        .empty { background: var(--color-surface); }
+        .partial { background: #fed7aa; }
+        .complete { background: var(--color-primary); }
       `}</style>
     </div>
   );

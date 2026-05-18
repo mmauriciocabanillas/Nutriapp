@@ -21,7 +21,7 @@ export default function WeekChart({ data, dri = [], view = 'calories' }: WeekCha
     <div className="week-root">
       <div className="summary-grid">
         <Summary label="Promedio" value={`${Math.round(data.avg_kcal)} kcal`} />
-        <Summary label="Meta" value={`${data.goal_kcal} kcal`} />
+        <Summary label="Meta" value={data.goal_kcal !== null ? `${data.goal_kcal} kcal` : 'Sin meta'} />
         <Summary label="Días" value={`${data.total_logged_days}/7`} />
         <Summary label="Proteína" value={`${Math.round(data.avg_protein_g)} g`} />
       </div>
@@ -29,20 +29,44 @@ export default function WeekChart({ data, dri = [], view = 'calories' }: WeekCha
       {view === 'calories' && (
         <section>
           <h3>Calorías vs meta</h3>
+          {!data.has_configured_targets && <p className="meta-state">Sin meta configurada.</p>}
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={chartData} margin={{ top: 10, right: 8, left: -16, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#edeeed" vertical={false} />
               <XAxis dataKey="label" tick={{ fill: '#8a9088', fontSize: 12 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: '#8a9088', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <ReferenceLine y={data.goal_kcal} stroke="#8a9088" strokeDasharray="4 3" />
+              {data.goal_kcal !== null && <ReferenceLine y={data.goal_kcal} stroke="#8a9088" strokeDasharray="4 3" />}
               <Tooltip contentStyle={{ background: '#fff', border: '1px solid #edeeed', borderRadius: 12 }} />
               <Bar dataKey="kcal" radius={[6, 6, 0, 0]} maxBarSize={34}>
                 {chartData.map((day, index) => (
-                  <Cell key={index} fill={!day.hasData ? '#edeeed' : day.kcal > day.goal * 1.1 ? '#f5a623' : '#3dbb6e'} />
+                  <Cell key={index} fill={!day.hasData ? '#edeeed' : day.goal !== null && day.kcal > day.goal * 1.1 ? '#f5a623' : '#3dbb6e'} />
                 ))}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
+        </section>
+      )}
+
+      {view === 'calories' && (
+        <section>
+          <h3>Cumplimiento semanal</h3>
+          <div className="compliance-grid">
+            {data.days.map((day) => (
+              <div key={day.date} className={day.compliance.status}>
+                <span>{day.label}</span>
+                <strong>
+                  {day.compliance.status === 'complete'
+                    ? 'Completo'
+                    : day.compliance.status === 'partial'
+                      ? 'Parcial'
+                      : 'Vacío'}
+                </strong>
+              </div>
+            ))}
+          </div>
+          <p className="legend">
+            {data.compliance_days.complete} completos · {data.compliance_days.partial} parciales · {data.compliance_days.empty} vacíos
+          </p>
         </section>
       )}
 
@@ -76,6 +100,14 @@ export default function WeekChart({ data, dri = [], view = 'calories' }: WeekCha
         .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
         section { display: flex; flex-direction: column; gap: 10px; border-radius: 20px; background: var(--color-surface-2); padding: 16px; }
         h3 { margin: 0; color: var(--color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+        .meta-state, .legend { margin: 0; color: var(--color-text-secondary); font-size: 12px; }
+        .compliance-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .compliance-grid div { display: flex; min-height: 58px; flex-direction: column; justify-content: center; gap: 4px; border-radius: 14px; padding: 8px 6px; text-align: center; }
+        .compliance-grid span { color: var(--color-text-secondary); font-size: 11px; }
+        .compliance-grid strong { font-size: 10px; }
+        .empty { background: var(--color-surface); }
+        .partial { background: #fff7ed; }
+        .complete { background: var(--color-primary-light); }
         .dri-list { display: flex; flex-direction: column; gap: 12px; }
         .dri-list div { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
         .dri-list span { color: var(--color-text-secondary); font-size: 13px; }

@@ -6,6 +6,7 @@ import { SettingsForm } from "@/components/forms/SettingsForm";
 import { getSettings } from "@/db/queries/settings";
 import { getProfile } from "@/db/queries/profile";
 import { PushSettingsToggle } from "@/components/push/PushNotificationManager";
+import { BMIChip } from "@/components/metrics/BMIChip";
 import { fmtHeight, fmtWeight } from "@/lib/utils";
 import { ACTIVITY_LABELS, computeTargets } from "@/lib/nutrition";
 import type { UserProfile, UserSettings } from "@/db/types";
@@ -52,6 +53,7 @@ export default function SettingsPage() {
               </div>
             </section>
           )}
+          {profile && <BMIChip weightKg={profile.weightKg} heightCm={profile.heightCm} />}
           {profile && targets && (
             <section className="recommendation-card">
               <h2>Recomendación nutricional</h2>

@@ -5,8 +5,12 @@ import { format, addWeeks, subWeeks, addMonths, subMonths } from 'date-fns';
 import { es } from 'date-fns/locale';
 import WeekChart from '@/components/analytics/WeekChart';
 import MonthChart from '@/components/analytics/MonthChart';
+import { WeightLogPanel } from '@/components/analytics/WeightLogPanel';
 import type { WeekAnalytics, MonthAnalytics } from '@/lib/analytics';
 import { buildDRIEntries, DEFAULT_DRI } from '@/lib/analytics';
+import { BMIChip } from '@/components/metrics/BMIChip';
+import { getProfile } from '@/db/queries/profile';
+import type { UserProfile } from '@/db/types';
 
 type Period = 'week' | 'month';
 type Report = 'calories' | 'macros' | 'nutrients';
@@ -17,6 +21,7 @@ export default function AnalyticsPage() {
   const [refDate, setRefDate] = useState(new Date());
   const [weekData, setWeekData] = useState<WeekAnalytics | null>(null);
   const [monthData, setMonthData] = useState<MonthAnalytics | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -38,6 +43,9 @@ export default function AnalyticsPage() {
 
   useEffect(() => { fetchData(); }, [fetchData]);
   useEffect(() => {
+    getProfile().then(setProfile).catch(() => setProfile(null));
+  }, []);
+  useEffect(() => {
     if (period === 'month' && report !== 'calories') setReport('calories');
   }, [period, report]);
 
@@ -51,7 +59,7 @@ export default function AnalyticsPage() {
           total_fiber_g: weekData.avg_fiber_g,
           total_sodium_mg: 0,
         },
-        { kcal: weekData.goal_kcal, protein_g: 0, carbs_g: 0, fat_g: 0, ...DEFAULT_DRI }
+        { kcal: weekData.goal_kcal ?? 0, protein_g: 0, carbs_g: 0, fat_g: 0, ...DEFAULT_DRI }
       )
     : [];
 
@@ -64,6 +72,7 @@ export default function AnalyticsPage() {
   return (
     <main className="analytics-page">
       <header><p>Reportes</p><h1>Análisis</h1></header>
+      {profile && <BMIChip weightKg={profile.weightKg} heightCm={profile.heightCm} />}
       <div className="pill-tabs">
         <button className={period === 'week' ? 'active' : ''} onClick={() => setPeriod('week')}>Semana</button>
         <button className={period === 'month' ? 'active' : ''} onClick={() => setPeriod('month')}>Mes</button>
@@ -88,7 +97,12 @@ export default function AnalyticsPage() {
       {loading && <p className="state">Cargando datos…</p>}
       {error && !loading && <p className="state error">{error}</p>}
       {!loading && !error && period === 'week' && weekData && <WeekChart data={weekData} dri={dri} view={report} />}
-      {!loading && !error && period === 'month' && monthData && <MonthChart data={monthData} />}
+      {!loading && !error && period === 'month' && monthData && (
+        <>
+          <WeightLogPanel onSaved={fetchData} />
+          <MonthChart data={monthData} />
+        </>
+      )}
       <style jsx>{`
         .analytics-page { min-height: 100%; padding: 20px; display: flex; flex-direction: column; gap: 16px; color: var(--color-text-primary); }
         header p { margin: 0 0 4px; color: var(--color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
