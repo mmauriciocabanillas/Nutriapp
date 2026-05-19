@@ -68,9 +68,8 @@ export function _testBMR() {
   cases.forEach(({ label, input, expectedMin, expectedMax }) => {
     const result = calculateBMR_MifflinStJeor(input);
     const pass = result >= expectedMin && result <= expectedMax;
-    console.log(`${pass ? "✅" : "❌"} BMR — ${label}: ${result} kcal`);
     if (!pass) {
-      console.error(`   Esperado entre ${expectedMin} y ${expectedMax}`);
+      console.error(`BMR — ${label}: ${result} kcal. Esperado entre ${expectedMin} y ${expectedMax}`);
     }
   });
 }

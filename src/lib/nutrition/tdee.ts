@@ -68,9 +68,8 @@ export function _testTDEE() {
   cases.forEach(({ level, expectedMin, expectedMax }) => {
     const result = calculateTDEE(bmr, level);
     const pass = result >= expectedMin && result <= expectedMax;
-    console.log(`${pass ? "✅" : "❌"} TDEE (${level}): ${result} kcal`);
     if (!pass) {
-      console.error(`   Esperado entre ${expectedMin} y ${expectedMax}`);
+      console.error(`TDEE (${level}): ${result} kcal. Esperado entre ${expectedMin} y ${expectedMax}`);
     }
   });
 }

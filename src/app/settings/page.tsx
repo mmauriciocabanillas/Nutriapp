@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { supabase } from "@/db/supabase";
 import { SettingsForm } from "@/components/forms/SettingsForm";
 import { getSettings } from "@/db/queries/settings";
 import { getProfile } from "@/db/queries/profile";
@@ -16,6 +17,7 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const targets = profile && settings ? computeTargets(profile, settings) : null;
 
   useEffect(() => {
@@ -26,6 +28,18 @@ export default function SettingsPage() {
       })
       .catch((err) => setError(err.message));
   }, []);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    const { error: signOutError } = await supabase.auth.signOut();
+    setSigningOut(false);
+    if (signOutError) {
+      setError(signOutError.message);
+      return;
+    }
+    router.refresh();
+    router.push("/login");
+  }
 
   return (
     <main className="settings-page">
@@ -71,6 +85,9 @@ export default function SettingsPage() {
             <h2>App</h2>
             <div className="row"><span>Notificaciones</span><PushSettingsToggle /></div>
             <button onClick={() => router.push("/settings/export")}>Exportar datos →</button>
+            <button className="danger-action" onClick={handleSignOut} disabled={signingOut}>
+              {signingOut ? "Cerrando sesión…" : "Cerrar sesión"}
+            </button>
           </section>
         </>
       )}
@@ -95,6 +112,8 @@ export default function SettingsPage() {
         .recommendation-card div { display: flex; flex-wrap: wrap; gap: 8px; }
         .recommendation-card em { border-radius: 9999px; background: var(--color-surface); padding: 6px 10px; color: var(--color-text-secondary); font-size: 12px; font-style: normal; }
         .extra-card button { border: 0; border-radius: 9999px; background: var(--color-nav-bg); color: #fff; padding: 12px; font-weight: 600; }
+        .extra-card .danger-action { background: #fef2f2; color: #b91c1c; }
+        .extra-card .danger-action:disabled { opacity: .6; }
         .state { margin: 0; border-radius: 16px; background: var(--color-surface-2); padding: 16px; color: var(--color-text-secondary); }
         .state.error { background: #fef2f2; color: #dc2626; }
       `}</style>

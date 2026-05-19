@@ -16,19 +16,11 @@ export function ServiceWorkerRegistrar() {
     navigator.serviceWorker
       .register("/sw.js", { scope: "/" })
       .then((registration) => {
-        console.log("[SW] Registrado:", registration.scope);
-
         // Comprueba actualizaciones al volver a primer plano
         registration.addEventListener("updatefound", () => {
           const newWorker = registration.installing;
           newWorker?.addEventListener("statechange", () => {
-            if (
-              newWorker.state === "installed" &&
-              navigator.serviceWorker.controller
-            ) {
-              // Nueva versión disponible — opcionalmente avisa al usuario
-              console.log("[SW] Nueva versión disponible.");
-            }
+            if (newWorker.state === "installed" && navigator.serviceWorker.controller) return;
           });
         });
       })

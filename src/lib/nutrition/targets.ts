@@ -163,9 +163,7 @@ export function _testTargets() {
     },
     settings: defaultSettings,
   });
-  console.log(
-    `${cut.targetCalories === 1800 ? "✅" : "❌"} Cut: target=${cut.targetCalories} kcal (esperado 1800)`
-  );
+  if (cut.targetCalories !== 1800) console.error(`Cut: target=${cut.targetCalories} kcal (esperado 1800)`);
 
   // Test 2: déficit limitado por piso mínimo
   const cutAggressive = calculateCalorieTargets({
@@ -179,9 +177,7 @@ export function _testTargets() {
     },
     settings: defaultSettings,
   });
-  console.log(
-    `${cutAggressive.targetCalories === 1200 ? "✅" : "❌"} Cut agresivo (piso): target=${cutAggressive.targetCalories} kcal (esperado 1200)`
-  );
+  if (cutAggressive.targetCalories !== 1200) console.error(`Cut agresivo (piso): target=${cutAggressive.targetCalories} kcal (esperado 1200)`);
 
   // Test 3: superávit
   const bulk = calculateCalorieTargets({
@@ -195,22 +191,14 @@ export function _testTargets() {
     },
     settings: defaultSettings,
   });
-  console.log(
-    `${bulk.targetCalories === 2600 ? "✅" : "❌"} Bulk: target=${bulk.targetCalories} kcal (esperado 2600)`
-  );
+  if (bulk.targetCalories !== 2600) console.error(`Bulk: target=${bulk.targetCalories} kcal (esperado 2600)`);
 
   // Test 4: macros 30/30/40 sobre 2000 kcal
   const macros = calculateMacroTargets({
     targetCalories: 2000,
     macroPct: { protein: 30, fat: 30, carbs: 40 },
   });
-  console.log(
-    `${macros.proteinG === 150 ? "✅" : "❌"} Macros proteína: ${macros.proteinG}g (esperado 150g)`
-  );
-  console.log(
-    `${macros.fatG === 67 ? "✅" : "❌"} Macros grasa: ${macros.fatG}g (esperado 67g)`
-  );
-  console.log(
-    `${macros.carbsG >= 195 && macros.carbsG <= 205 ? "✅" : "❌"} Macros carbos: ${macros.carbsG}g (esperado ~200g)`
-  );
+  if (macros.proteinG !== 150) console.error(`Macros proteína: ${macros.proteinG}g (esperado 150g)`);
+  if (macros.fatG !== 67) console.error(`Macros grasa: ${macros.fatG}g (esperado 67g)`);
+  if (macros.carbsG < 195 || macros.carbsG > 205) console.error(`Macros carbos: ${macros.carbsG}g (esperado ~200g)`);
 }

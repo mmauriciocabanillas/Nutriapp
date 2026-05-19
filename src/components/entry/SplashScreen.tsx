@@ -3,6 +3,16 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
+export function PreparingScreen({ message = "Preparando tu panel..." }: { message?: string }) {
+  return (
+    <div className="entry-screen entry-screen--preparing" role="status" aria-live="polite">
+      <div className="preparing-spinner" aria-hidden="true" />
+      <h1>NutriApp</h1>
+      <p>{message}</p>
+    </div>
+  );
+}
+
 export function SplashScreen({ destination }: { destination: string }) {
   const router = useRouter();
 

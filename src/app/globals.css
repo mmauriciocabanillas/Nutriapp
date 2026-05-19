@@ -466,6 +466,14 @@
     font-size: 12px;
   }
 
+  .entry-screen--preparing {
+    min-height: 100%;
+    background:
+      radial-gradient(circle at 50% 22%, rgba(0, 212, 170, 0.18), transparent 32%),
+      linear-gradient(180deg, #f4fff9 0%, var(--color-surface) 58%, #ecfdf5 100%);
+    color: var(--color-text-primary);
+  }
+
   .entry-screen--preparing h1 {
     margin: 18px 0 6px;
     font-size: 24px;

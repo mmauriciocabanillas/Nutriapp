@@ -107,7 +107,7 @@ export function DayView({ date }: DayViewProps) {
               ? '• Día parcial'
               : '○ Día vacío'}
         </div>
-        <svg className="ring" viewBox="0 0 100 100" focusable="false" aria-hidden="true">
+        <svg className="calorie-ring" viewBox="0 0 100 100" focusable="false" tabIndex={-1} aria-hidden="true">
           <circle cx="50" cy="50" r={radius} className="ring__bg" />
           <circle
             cx="50"
@@ -220,7 +220,7 @@ export function DayView({ date }: DayViewProps) {
 
       <style jsx>{`
         .day-view {
-          padding: 1rem 1.25rem calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + 1.25rem);
+          padding: 1rem 1.25rem calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + 7rem);
           display: flex;
           flex-direction: column;
           gap: 1rem;
@@ -257,15 +257,21 @@ export function DayView({ date }: DayViewProps) {
         .daily-status--empty { background: var(--color-surface); color: var(--color-text-secondary); }
         .daily-status--partial { background: #fff7ed; color: #c2410c; }
         .daily-status--complete { background: var(--color-surface); color: var(--color-primary-dark); }
-        .ring {
+        .calorie-ring {
           display: block;
           width: 120px;
           height: 120px;
           border: 0;
           outline: none;
+          box-shadow: none;
           overflow: visible;
         }
-        .ring:focus { outline: none; }
+        .calorie-ring:focus,
+        .calorie-ring:focus-visible {
+          border: 0;
+          outline: none;
+          box-shadow: none;
+        }
         .ring__bg { fill: none; stroke: rgba(61, 187, 110, 0.18); stroke-width: 8; }
         .ring__fill {
           fill: none; stroke: var(--color-primary); stroke-width: 8;
@@ -316,7 +322,7 @@ export function DayView({ date }: DayViewProps) {
         .fab {
           position: fixed;
           right: max(calc((100vw - var(--app-width)) / 2 + 20px), 20px);
-          bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + env(safe-area-inset-bottom, 0px) + 24px);
+          bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + env(safe-area-inset-bottom, 0px) + 76px);
           z-index: 10;
           width: 3.5rem; height: 3.5rem; border-radius: 50%;
           background: var(--color-nav-bg); color: #fff; border: none;

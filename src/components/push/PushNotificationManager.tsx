@@ -99,10 +99,10 @@ export function PushSettingsToggle() {
   return (
     <div className="flex items-center justify-between">
       <div>
-        <p className="text-sm font-medium text-slate-100">
+        <p className="text-sm font-medium text-[var(--color-text-primary)]">
           Recordatorios push
         </p>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[var(--color-text-secondary)]">
           {status === "granted"
             ? "Notificaciones activadas"
             : status === "denied"
@@ -114,8 +114,8 @@ export function PushSettingsToggle() {
       {status === "granted" ? (
         <button
           onClick={unsubscribe}
-          className="flex items-center gap-1.5 rounded-lg border border-slate-700
-                     px-3 py-1.5 text-xs text-slate-400 hover:border-red-700
+          className="flex items-center gap-1.5 rounded-lg border border-[var(--color-surface-3)]
+                     px-3 py-1.5 text-xs text-[var(--color-text-secondary)] hover:border-red-700
                      hover:text-red-400 transition"
         >
           <BellOff size={14} /> Desactivar

@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/db/supabase";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PreparingScreen } from "@/components/entry/SplashScreen";
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -21,6 +23,7 @@ export default function LoginPage() {
       return;
     }
     setLoading(true);
+    let authenticated = false;
     try {
       const { error: authError } = await supabase.auth.signInWithPassword({
         email,
@@ -29,15 +32,23 @@ export default function LoginPage() {
       if (authError) {
         setError("Credenciales incorrectas");
       } else {
+        authenticated = true;
+        setRedirecting(true);
         router.refresh();
         router.push("/");
       }
     } catch {
       setError("Error de conexión");
     } finally {
-      setLoading(false);
+      if (!authenticated) {
+        setLoading(false);
+      }
     }
   };
+
+  if (redirecting) {
+    return <PreparingScreen message="Preparando tu panel..." />;
+  }
 
   return (
     <div className="entry-screen entry-screen--login">
