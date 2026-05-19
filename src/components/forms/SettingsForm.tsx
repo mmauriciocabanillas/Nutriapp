@@ -112,11 +112,14 @@ export function SettingsForm({ initialSettings, onSaved }: SettingsFormProps) {
   const macroTotal = settings.macroPct.protein + settings.macroPct.fat + settings.macroPct.carbs;
 
   return (
-    <div className="settings-form-shell space-y-6">
+    <div className="settings-form-shell space-y-5">
       {/* ── Unidades ── */}
-      <Card>
+      <Card className="settings-section">
         <CardHeader>
-          <CardTitle>Unidades</CardTitle>
+          <div>
+            <p className="section-kicker">Preferencias</p>
+            <CardTitle>Unidades</CardTitle>
+          </div>
         </CardHeader>
         <div className="grid grid-cols-2 gap-3">
           <Select
@@ -141,9 +144,12 @@ export function SettingsForm({ initialSettings, onSaved }: SettingsFormProps) {
       </Card>
 
       {/* ── Distribución de macros ── */}
-      <Card>
+      <Card className="settings-section">
         <CardHeader>
-          <CardTitle>Distribución de macros</CardTitle>
+          <div>
+            <p className="section-kicker">Nutricion</p>
+            <CardTitle>Distribucion de macros</CardTitle>
+          </div>
           <span
             className={cx(
               "text-xs font-mono",
@@ -164,12 +170,12 @@ export function SettingsForm({ initialSettings, onSaved }: SettingsFormProps) {
             return (
               <div key={macro} className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <label className="text-sm text-ink-primary">{labels[macro]}</label>
+                  <label className="text-sm text-[var(--color-text-primary)]">{labels[macro]}</label>
                   <div className="flex items-center gap-2">
                     <span className={cx("text-sm font-mono font-semibold", text)}>
                       {pct}%
                     </span>
-                    <span className="text-xs text-ink-muted">
+                    <span className="text-xs text-[var(--color-text-secondary)]">
                       {kcalPerG[macro]} kcal/g
                     </span>
                   </div>
@@ -191,7 +197,7 @@ export function SettingsForm({ initialSettings, onSaved }: SettingsFormProps) {
                 />
 
                 {/* Barra visual */}
-                <div className="h-1 bg-surface-muted rounded-full overflow-hidden">
+                <div className="h-1 bg-[var(--color-surface-3)] rounded-full overflow-hidden">
                   <div
                     className={cx("h-full rounded-full transition-all", bar)}
                     style={{ width: `${pct}%` }}
@@ -208,9 +214,12 @@ export function SettingsForm({ initialSettings, onSaved }: SettingsFormProps) {
       </Card>
 
       {/* ── Límites de déficit/superávit ── */}
-      <Card>
+      <Card className="settings-section">
         <CardHeader>
-          <CardTitle>Límites de ajuste calórico</CardTitle>
+          <div>
+            <p className="section-kicker">Seguridad</p>
+            <CardTitle>Limites de ajuste calorico</CardTitle>
+          </div>
         </CardHeader>
         <div className="space-y-4">
           <Input
@@ -252,33 +261,6 @@ export function SettingsForm({ initialSettings, onSaved }: SettingsFormProps) {
         </div>
       </Card>
 
-      {/* ── Notificaciones ── */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Notificaciones</CardTitle>
-          </CardHeader>
-        <label className="flex items-center gap-3 cursor-pointer opacity-50 pointer-events-none">
-          <div
-            className={cx(
-              "w-10 h-6 rounded-full relative transition-all border-2",
-              settings.notificationsEnabled
-                ? "bg-accent border-accent"
-                : "bg-surface-muted border-surface-border"
-            )}
-          >
-            <div
-              className={cx(
-                "absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-all",
-                settings.notificationsEnabled && "translate-x-4"
-              )}
-            />
-          </div>
-          <span className="text-sm text-ink-secondary">
-            Activar recordatorios de registro
-          </span>
-        </label>
-      </Card>
-
       {/* ── Submit ── */}
       <Button onClick={handleSave} loading={loading} fullWidth size="lg">
         {saved ? "✓ Guardado" : "Guardar configuración"}
@@ -286,9 +268,18 @@ export function SettingsForm({ initialSettings, onSaved }: SettingsFormProps) {
       <style jsx>{`
         :global(.settings-form-shell > div),
         :global(.settings-form-shell > section) {
-          background: var(--color-surface-2);
+          background: var(--color-surface);
           box-shadow: none;
-          border-radius: 1rem;
+          border: 1px solid var(--color-surface-3);
+          border-radius: 1.25rem;
+        }
+        .section-kicker {
+          margin: 0 0 3px;
+          color: var(--color-text-secondary);
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: .1em;
+          text-transform: uppercase;
         }
       `}</style>
     </div>

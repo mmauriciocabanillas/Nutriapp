@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/db/supabase";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { PreparingScreen } from "@/components/entry/SplashScreen";
+import { AppLoadingScreen } from "@/components/entry/AppLoadingScreen";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -47,7 +47,7 @@ export default function LoginPage() {
   };
 
   if (redirecting) {
-    return <PreparingScreen message="Preparando tu panel..." />;
+    return <AppLoadingScreen />;
   }
 
   return (

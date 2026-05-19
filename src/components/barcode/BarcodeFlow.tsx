@@ -124,7 +124,7 @@ export default function BarcodeFlow({ onConfirm }: BarcodeFlowProps) {
 
           {product?.has_missing_macros && (
             <div className="warning">
-              Datos incompletos.
+              Datos incompletos. Confirma el producto antes de agregarlo.
               <button onClick={() => setShowOverride((value) => !value)}>Corregir manualmente</button>
             </div>
           )}
@@ -167,23 +167,23 @@ export default function BarcodeFlow({ onConfirm }: BarcodeFlowProps) {
 
       <style jsx>{`
         .barcode-flow { display: flex; flex-direction: column; gap: 12px; }
-        .scan-trigger { display: inline-flex; align-items: center; gap: 8px; width: fit-content; border: 1px solid var(--color-surface-3); border-radius: 9999px; background: var(--color-surface-2); color: var(--color-text-primary); padding: 10px 14px; font-weight: 600; }
+        .scan-trigger { display: inline-flex; align-items: center; gap: 8px; width: fit-content; border: 1px solid #d9f1e2; border-radius: 9999px; background: var(--color-primary-light); color: var(--color-primary-dark); padding: 10px 14px; font-weight: 700; }
         .state { margin: 0; border-radius: 16px; padding: 12px; font-size: 13px; }
         .loading { background: var(--color-surface-2); color: var(--color-text-secondary); }
         .error { display: flex; flex-direction: column; gap: 4px; background: #fef2f2; color: #dc2626; }
         .error button, .warning button { width: fit-content; border: 0; background: transparent; color: inherit; font-weight: 600; text-decoration: underline; }
-        .result-card { display: flex; flex-direction: column; gap: 14px; border-radius: 20px; background: var(--color-surface); border: 1px solid var(--color-surface-3); padding: 16px; }
+        .result-card { display: flex; flex-direction: column; gap: 14px; border-radius: 22px; background: var(--color-surface); border: 1px solid var(--color-surface-3); padding: 16px; box-shadow: 0 10px 24px rgba(22,41,32,.06); }
         .result-kicker { color: var(--color-text-secondary); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
         .result-head { display: flex; justify-content: space-between; gap: 12px; }
-        .result-head h3 { margin: 0 0 3px; font-size: 16px; }
+        .result-head h3 { margin: 0 0 3px; font-size: 20px; line-height: 1.12; }
         .result-head p { margin: 0; color: var(--color-text-secondary); font-size: 12px; }
         .macro-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-        .warning { border-radius: 14px; background: #fff7ed; color: #c2410c; padding: 10px 12px; font-size: 12px; }
+        .warning { display: flex; flex-direction: column; gap: 5px; border-radius: 16px; background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; padding: 10px 12px; font-size: 12px; }
         .override { display: flex; flex-direction: column; gap: 8px; border-radius: 14px; background: var(--color-surface-2); padding: 12px; }
         .override label, .amount-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--color-text-secondary); font-size: 13px; }
         .override input, .amount-row input { width: 104px; border: 1px solid var(--color-surface-3); border-radius: 12px; background: var(--color-surface); padding: 8px; color: var(--color-text-primary); }
         .override button { align-self: flex-end; border: 0; border-radius: 9999px; background: var(--color-nav-bg); color: #fff; padding: 8px 12px; }
-        .confirm { width: 100%; border: 0; border-radius: 9999px; background: var(--color-primary); color: #fff; padding: 12px; font-weight: 700; }
+        .confirm { width: 100%; border: 0; border-radius: 9999px; background: var(--color-primary); color: #fff; padding: 13px; font-weight: 800; box-shadow: 0 10px 22px rgba(61,187,110,.24); }
         .confirm:disabled { opacity: .5; }
       `}</style>
     </section>
@@ -197,7 +197,7 @@ function MacroCell({ label, value, unit }: { label: string; value: number; unit:
       <strong>{value.toFixed(1)}</strong>
       <small>{unit}</small>
       <style jsx>{`
-        .macro-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 14px; background: var(--color-surface-2); padding: 10px 6px; }
+        .macro-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 16px; background: var(--color-surface-2); border: 1px solid var(--color-surface-3); padding: 10px 6px; }
         span, small { color: var(--color-text-secondary); font-size: 11px; }
         strong { font-size: 15px; }
       `}</style>

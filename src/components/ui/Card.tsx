@@ -9,8 +9,8 @@ export function Card({ glow, className, children, ...props }: CardProps) {
   return (
     <div
       className={cx(
-        "rounded-[1rem] bg-[var(--color-surface-2)] p-4 text-[var(--color-text-primary)]",
-        glow && "border border-[var(--color-primary)]/20",
+        "rounded-2xl bg-white p-4 text-[var(--color-text-primary)] border border-[var(--color-surface-3)] shadow-[0_8px_22px_rgba(22,41,32,0.04)]",
+        glow && "border-[#d9f1e2] shadow-[0_10px_24px_rgba(61,187,110,0.10)]",
         className
       )}
       {...props}

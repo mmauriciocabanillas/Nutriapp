@@ -61,7 +61,7 @@ export default function RecipesPage() {
         header p { margin: 0 0 4px; color: var(--color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
         header h1 { margin: 0; font-size: 24px; }
         header button, .empty button { border: 0; border-radius: 9999px; background: var(--color-primary); color: #fff; padding: 10px 14px; font-weight: 600; }
-        .builder-shell { border-radius: 20px; background: var(--color-surface-2); padding: 16px; }
+        .builder-shell { border-radius: 24px; background: var(--color-surface-2); border: 1px solid var(--color-surface-3); padding: 12px; }
         .state { margin: 0; border-radius: 16px; background: var(--color-surface-2); padding: 16px; color: var(--color-text-secondary); }
         .state.error { background: #fef2f2; color: #dc2626; }
         .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; border-radius: 20px; background: var(--color-surface-2); padding: 24px; text-align: center; }

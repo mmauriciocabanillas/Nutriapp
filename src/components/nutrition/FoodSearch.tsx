@@ -98,9 +98,17 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
       </div>
 
       {!hasSearched && !loading && !error && (
-        <p className="food-search__initial">
-          Escribe al menos 2 letras para buscar alimentos reales.
-        </p>
+        <div className="food-search__state">
+          <strong>Empieza a escribir para buscar alimentos</strong>
+          <span>Usa al menos 2 letras. Los resultados apareceran aqui mismo.</span>
+        </div>
+      )}
+
+      {loading && (
+        <div className="food-search__state">
+          <strong>Buscando alimentos...</strong>
+          <span>Consultando cache local y fuentes nutricionales.</span>
+        </div>
       )}
 
       {open && results.length > 0 && (
@@ -134,7 +142,7 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
       {error && <p className="food-search__error">{error}</p>}
 
       <style jsx>{`
-        .food-search { position: relative; width: 100%; }
+        .food-search { width: 100%; display: flex; flex-direction: column; gap: 10px; }
         .food-search__input-wrap { position: relative; }
         .food-search__icon {
           position: absolute; left: 0.9rem; top: 50%;
@@ -169,19 +177,18 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
           animation: spin 0.6s linear infinite;
         }
         .food-search__results {
-          position: absolute; z-index: 50;
-          width: 100%; margin: 0.25rem 0 0;
-          padding: 0.375rem 0;
+          width: 100%; margin: 0;
+          padding: 0.375rem;
           background: var(--color-surface);
           border: 1px solid var(--color-surface-3);
-          border-radius: 1rem;
-          box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+          border-radius: 1.25rem;
           list-style: none;
-          max-height: 18rem; overflow-y: auto;
+          max-height: none; overflow: visible;
         }
         .food-search__item {
           display: flex; align-items: center; gap: 0.75rem;
-          padding: 0.75rem 1rem; cursor: pointer;
+          padding: 0.75rem; cursor: pointer;
+          border-radius: 1rem;
         }
         .food-search__item:hover { background: var(--color-surface-2); }
         .food-search__badge {
@@ -202,13 +209,22 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
           border-radius: 9999px; background: var(--color-nav-bg); color: #fff;
         }
         .food-search__empty,
-        .food-search__initial,
         .food-search__warning,
         .food-search__error {
           margin: 0.375rem 0 0;
           font-size: 0.75rem;
         }
-        .food-search__initial { color: var(--color-text-secondary); }
+        .food-search__state {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          border: 1px dashed var(--color-surface-3);
+          border-radius: 1.25rem;
+          background: var(--color-surface-2);
+          padding: 14px;
+        }
+        .food-search__state strong { color: var(--color-text-primary); font-size: 13px; }
+        .food-search__state span { color: var(--color-text-secondary); font-size: 12px; line-height: 1.35; }
         .food-search__empty { color: var(--color-text-secondary); }
         .food-search__warning { color: #f59e0b; }
         .food-search__error { color: #ef4444; }

@@ -98,7 +98,10 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
       <div className="scanner-container">
         {/* Header */}
         <div className="scanner-header">
-          <span className="scanner-title">Escanear código de barras</span>
+          <div>
+            <span className="scanner-kicker">Scan food</span>
+            <strong className="scanner-title">Escanear codigo</strong>
+          </div>
           <button
             className="scanner-close"
             onClick={() => { stopScanning(); onClose(); }}
@@ -144,7 +147,7 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
               onClick={toggleTorch}
               title="Linterna"
             >
-              {torch ? '🔦 Apagar luz' : '🔦 Encender luz'}
+              {torch ? 'Apagar luz' : 'Encender luz'}
             </button>
           )}
           {state === 'error' && (
@@ -155,7 +158,7 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
           )}
           <p className="scanner-hint">
             {state === 'scanning' && 'Apunta el código de barras al encuadre'}
-            {state === 'found'    && 'Código detectado — buscando producto…'}
+            {state === 'found'    && 'Codigo detectado. Buscando producto...'}
           </p>
         </div>
       </div>
@@ -175,12 +178,14 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
         .scanner-header {
           display: flex; justify-content: space-between; align-items: center;
           padding: 14px 16px;
-          background: rgba(0,0,0,.55);
+          background: linear-gradient(180deg, rgba(0,0,0,.78), rgba(0,0,0,.35));
         }
-        .scanner-title { color: #fff; font-size: 16px; font-weight: 600; }
+        .scanner-kicker { display: block; color: rgba(255,255,255,.62); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        .scanner-title { display: block; color: #fff; font-size: 18px; font-weight: 700; }
         .scanner-close {
-          background: none; border: none; color: #aaa; font-size: 20px;
-          cursor: pointer; padding: 4px 8px; border-radius: 6px;
+          width: 38px; height: 38px;
+          background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16); color: #fff; font-size: 20px;
+          cursor: pointer; padding: 0; border-radius: 9999px;
           transition: color .15s;
         }
         .scanner-close:hover { color: #fff; }
@@ -197,15 +202,16 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
         .scanner-frame {
           position: absolute;
           width: 260px;
-          height: 260px;
+          height: 190px;
           left: 50%;
           top: 50%;
           transform: translate(-50%, -50%);
           pointer-events: none;
         }
         .corner {
-          position: absolute; width: 24px; height: 24px;
-          border-color: #fff; border-style: solid; border-width: 0;
+          position: absolute; width: 34px; height: 34px;
+          border-color: var(--color-primary); border-style: solid; border-width: 0;
+          filter: drop-shadow(0 0 8px rgba(61,187,110,.45));
         }
         .corner.tl { top:0; left:0;  border-top-width: 3px; border-left-width:  3px; border-top-left-radius:  4px; }
         .corner.tr { top:0; right:0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 4px; }
@@ -240,7 +246,7 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
         /* Controles inferiores */
         .scanner-controls {
           padding: 16px 16px 28px; display: flex; flex-direction: column;
-          align-items: center; gap: 10px; background: rgba(0,0,0,.55);
+          align-items: center; gap: 10px; background: linear-gradient(0deg, rgba(0,0,0,.86), rgba(0,0,0,.42));
         }
         .btn-torch {
           background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.15); color: #fff;
@@ -248,8 +254,8 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
           transition: background .15s;
         }
         .btn-torch:hover { background: rgba(255,255,255,.18); }
-        .scanner-hint { color: #888; font-size: 13px; text-align: center; margin: 0; }
-        .scanner-error { text-align: center; color: #f87171; }
+        .scanner-hint { color: rgba(255,255,255,.72); font-size: 13px; text-align: center; margin: 0; line-height: 1.35; }
+        .scanner-error { width: 100%; border-radius: 18px; background: rgba(254,242,242,.12); border: 1px solid rgba(248,113,113,.4); padding: 12px; text-align: center; color: #fecaca; }
         .btn-retry {
           margin-top: 8px; background: #4ade80; color: #000;
           border: none; border-radius: 8px; padding: 8px 20px;

@@ -16,6 +16,7 @@ export default function WeekChart({ data, dri = [], view = 'calories' }: WeekCha
     goal: day.goal_kcal,
     hasData: day.has_data,
   }));
+  const hasLoggedDays = data.total_logged_days > 0;
 
   return (
     <div className="week-root">
@@ -30,6 +31,7 @@ export default function WeekChart({ data, dri = [], view = 'calories' }: WeekCha
         <section>
           <h3>Calorías vs meta</h3>
           {!data.has_configured_targets && <p className="meta-state">Sin meta configurada.</p>}
+          {!hasLoggedDays && <p className="empty-state">Aun no hay comidas registradas esta semana.</p>}
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={chartData} margin={{ top: 10, right: 8, left: -16, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#edeeed" vertical={false} />
@@ -73,6 +75,7 @@ export default function WeekChart({ data, dri = [], view = 'calories' }: WeekCha
       {view === 'macros' && (
         <section>
           <h3>Macros promedio</h3>
+          {!hasLoggedDays && <p className="empty-state">Registra comidas para ver promedios de macros.</p>}
           <Macro label="Proteína" value={data.avg_protein_g} color="#9b59b6" />
           <Macro label="Carbos" value={data.avg_carbs_g} color="#e85555" />
           <Macro label="Grasas" value={data.avg_fat_g} color="#f5a623" />
@@ -83,6 +86,7 @@ export default function WeekChart({ data, dri = [], view = 'calories' }: WeekCha
       {view === 'nutrients' && (
         <section>
           <h3>Nutrientes</h3>
+          {dri.length === 0 && <p className="empty-state">Sin nutrientes suficientes para comparar.</p>}
           <div className="dri-list">
             {dri.map((entry) => (
               <div key={entry.key}>
@@ -98,14 +102,15 @@ export default function WeekChart({ data, dri = [], view = 'calories' }: WeekCha
       <style jsx>{`
         .week-root { display: flex; flex-direction: column; gap: 18px; }
         .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        section { display: flex; flex-direction: column; gap: 10px; border-radius: 20px; background: var(--color-surface-2); padding: 16px; }
+        section { display: flex; flex-direction: column; gap: 10px; border-radius: 22px; background: var(--color-surface-2); padding: 16px; }
         h3 { margin: 0; color: var(--color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
-        .meta-state, .legend { margin: 0; color: var(--color-text-secondary); font-size: 12px; }
+        .meta-state, .legend, .empty-state { margin: 0; color: var(--color-text-secondary); font-size: 12px; }
+        .empty-state { border-radius: 16px; background: #fff; border: 1px solid var(--color-surface-3); padding: 12px; }
         .compliance-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
         .compliance-grid div { display: flex; min-height: 58px; flex-direction: column; justify-content: center; gap: 4px; border-radius: 14px; padding: 8px 6px; text-align: center; }
         .compliance-grid span { color: var(--color-text-secondary); font-size: 11px; }
         .compliance-grid strong { font-size: 10px; }
-        .empty { background: var(--color-surface); }
+        .empty { background: var(--color-surface); border: 1px solid var(--color-surface-3); }
         .partial { background: #fff7ed; }
         .complete { background: var(--color-primary-light); }
         .dri-list { display: flex; flex-direction: column; gap: 12px; }

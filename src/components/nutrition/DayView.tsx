@@ -206,6 +206,10 @@ export function DayView({ date }: DayViewProps) {
         </div>
       ))}
 
+      <div className="diary-end-cap" aria-hidden="true">
+        <span className="diary-end-cap__line" />
+      </div>
+
       <button className="fab" onClick={() => setShowAddModal(true)} aria-label="Agregar comida">
         +
       </button>
@@ -220,7 +224,8 @@ export function DayView({ date }: DayViewProps) {
 
       <style jsx>{`
         .day-view {
-          padding: 1rem 1.25rem calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + 7rem);
+          position: relative;
+          padding: 1rem 1.25rem 0;
           display: flex;
           flex-direction: column;
           gap: 1rem;
@@ -320,18 +325,29 @@ export function DayView({ date }: DayViewProps) {
           cursor: pointer; font-size: 0.875rem; padding: 0.25rem;
         }
         .fab {
-          position: fixed;
-          right: max(calc((100vw - var(--app-width)) / 2 + 20px), 20px);
-          bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + env(safe-area-inset-bottom, 0px) + 76px);
-          z-index: 10;
+          position: sticky;
+          bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-margin-b) + env(safe-area-inset-bottom, 0px) + 6px);
+          z-index: 15;
+          align-self: flex-end;
+          flex-shrink: 0;
+          margin-top: 0.25rem;
+          margin-bottom: 0.5rem;
           width: 3.5rem; height: 3.5rem; border-radius: 50%;
           background: var(--color-nav-bg); color: #fff; border: none;
           font-size: 1.75rem; line-height: 1; cursor: pointer;
           display: flex; align-items: center; justify-content: center;
           box-shadow: 0 8px 20px rgba(22, 41, 32, 0.18);
         }
-        @media (max-width: 430px) {
-          .fab { right: 20px; }
+        .diary-end-cap {
+          display: flex;
+          justify-content: center;
+          padding: 0.25rem 0 0.15rem;
+        }
+        .diary-end-cap__line {
+          width: 3rem;
+          height: 0.25rem;
+          border-radius: 999px;
+          background: rgba(66, 95, 78, 0.16);
         }
         @keyframes shimmer { to { background-position: -200% 0; } }
       `}</style>

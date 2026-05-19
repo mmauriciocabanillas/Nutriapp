@@ -214,12 +214,22 @@ export function ProfileForm({ initialProfile, settings, onSaved }: ProfileFormPr
   const preview = previewProfile ? computeTargets(previewProfile, settings) : null;
 
   return (
-    <div className="space-y-6">
+    <div className="profile-form-shell space-y-5">
+      <div className="section-progress" aria-hidden="true">
+        {["Datos", "Metricas", "Objetivo"].map((item, index) => (
+          <div key={item} className={index === 0 ? "active" : ""}>
+            <span>{index + 1}</span>
+            <p>{item}</p>
+          </div>
+        ))}
+      </div>
+
       {/* ── Bloque 1: datos biométricos ── */}
-      <section className="space-y-4">
-        <h2 className="text-xs font-semibold tracking-widest text-ink-muted uppercase">
-          Datos biométricos
-        </h2>
+      <section className="profile-section space-y-4">
+        <div className="section-heading">
+          <span>01</span>
+          <h2>Datos personales</h2>
+        </div>
 
         <div className="grid grid-cols-2 gap-3">
           <Input
@@ -240,6 +250,14 @@ export function ProfileForm({ initialProfile, settings, onSaved }: ProfileFormPr
             onChange={(e) => set("sex", e.target.value as Sex)}
             options={SEX_OPTIONS}
           />
+        </div>
+
+      </section>
+
+      <section className="profile-section space-y-4">
+        <div className="section-heading">
+          <span>02</span>
+          <h2>Metricas corporales</h2>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -268,10 +286,11 @@ export function ProfileForm({ initialProfile, settings, onSaved }: ProfileFormPr
       </section>
 
       {/* ── Bloque 2: actividad y objetivo ── */}
-      <section className="space-y-4">
-        <h2 className="text-xs font-semibold tracking-widest text-ink-muted uppercase">
-          Actividad y objetivo
-        </h2>
+      <section className="profile-section space-y-4">
+        <div className="section-heading">
+          <span>03</span>
+          <h2>Objetivos y configuracion</h2>
+        </div>
 
         <Select
           label="Nivel de actividad"
@@ -288,28 +307,29 @@ export function ProfileForm({ initialProfile, settings, onSaved }: ProfileFormPr
               type="button"
               onClick={() => set("goal", opt.value)}
               className={cx(
-                "flex flex-col items-center gap-1 p-3 rounded-card border text-center transition-all duration-150",
+                "flex flex-col items-center gap-1 p-3 rounded-2xl border text-center transition-all duration-150",
                 form.goal === opt.value
-                  ? "border-accent bg-accent-muted text-accent shadow-accent-glow"
-                  : "border-surface-border bg-surface-overlay text-ink-secondary hover:border-accent/40"
+                  ? "border-[var(--color-primary)] bg-[var(--color-primary-light)] text-[var(--color-primary-dark)] shadow-[0_8px_20px_rgba(61,187,110,0.12)]"
+                  : "border-[var(--color-surface-3)] bg-white text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]/40"
               )}
             >
               <span className="text-lg">
                 {opt.value === "cut" ? "↓" : opt.value === "maintain" ? "→" : "↑"}
               </span>
               <span className="text-xs font-semibold">{opt.label}</span>
-              <span className="text-[10px] text-ink-muted">{opt.description}</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)]">{opt.description}</span>
             </button>
           ))}
         </div>
       </section>
 
       {/* ── Bloque 3: flags de salud ── */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-semibold tracking-widest text-ink-muted uppercase">
-          Condiciones de salud
-        </h2>
-        <p className="text-xs text-ink-muted">
+      <section className="profile-section space-y-3">
+        <div className="section-heading">
+          <span>04</span>
+          <h2>Condiciones de salud</h2>
+        </div>
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Afectan el cálculo de requerimientos calóricos. Solo para referencia — no reemplaza consejo médico.
         </p>
 
@@ -323,18 +343,18 @@ export function ProfileForm({ initialProfile, settings, onSaved }: ProfileFormPr
           .map(({ key, label }) => (
             <label
               key={key}
-              className="flex items-center gap-3 p-3 rounded-card border border-surface-border hover:border-accent/30 cursor-pointer transition-all"
+              className="flex items-center gap-3 p-3 rounded-2xl border border-[var(--color-surface-3)] bg-white hover:border-[var(--color-primary)]/40 cursor-pointer transition-all"
             >
               <div
                 className={cx(
                   "w-5 h-5 rounded flex items-center justify-center border-2 transition-all flex-shrink-0",
                   form[key]
-                    ? "border-accent bg-accent"
-                    : "border-surface-muted bg-transparent"
+                    ? "border-[var(--color-primary)] bg-[var(--color-primary)]"
+                    : "border-[var(--color-surface-3)] bg-transparent"
                 )}
               >
                 {form[key] && (
-                  <svg className="w-3 h-3 text-surface-base" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                  <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 )}
@@ -345,15 +365,15 @@ export function ProfileForm({ initialProfile, settings, onSaved }: ProfileFormPr
                 checked={form[key] as boolean}
                 onChange={(e) => set(key, e.target.checked)}
               />
-              <span className="text-sm text-ink-primary">{label}</span>
+              <span className="text-sm text-[var(--color-text-primary)]">{label}</span>
             </label>
           ))}
       </section>
 
       {/* ── Preview en tiempo real ── */}
       {preview && (
-        <Card glow>
-          <p className="text-xs text-ink-muted mb-3 uppercase tracking-wide font-semibold">
+        <Card glow className="preview-card">
+          <p className="text-xs text-[var(--color-text-secondary)] mb-3 uppercase tracking-wide font-semibold">
             Estimación en tiempo real
           </p>
           <div className="grid grid-cols-2 gap-3">
@@ -368,8 +388,8 @@ export function ProfileForm({ initialProfile, settings, onSaved }: ProfileFormPr
               },
             ].map(({ label, value, color }) => (
               <div key={label} className="space-y-0.5">
-                <p className="text-[10px] text-ink-muted uppercase tracking-wide">{label}</p>
-                <p className={cx("text-lg font-mono font-semibold", color ?? "text-accent")}>
+                <p className="text-[10px] text-[var(--color-text-secondary)] uppercase tracking-wide">{label}</p>
+                <p className={cx("text-lg font-mono font-semibold", color ?? "text-[var(--color-primary-dark)]")}>
                   {value}
                 </p>
               </div>
@@ -387,10 +407,10 @@ export function ProfileForm({ initialProfile, settings, onSaved }: ProfileFormPr
               return (
                 <div key={label} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="text-ink-secondary">{label}</span>
-                    <span className="text-ink-primary font-mono">{g}g · {pct}%</span>
+                    <span className="text-[var(--color-text-secondary)]">{label}</span>
+                    <span className="text-[var(--color-text-primary)] font-mono">{g}g · {pct}%</span>
                   </div>
-                  <div className="h-1.5 bg-surface-muted rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-[var(--color-surface-3)] rounded-full overflow-hidden">
                     <div
                       className={cx("h-full rounded-full transition-all duration-500", color)}
                       style={{ width: `${pct}%` }}
@@ -424,6 +444,73 @@ export function ProfileForm({ initialProfile, settings, onSaved }: ProfileFormPr
           {saveError}
         </p>
       )}
+      <style jsx>{`
+        .section-progress {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 8px;
+          margin-bottom: 2px;
+        }
+        .section-progress div {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          border-radius: 9999px;
+          background: var(--color-surface-2);
+          padding: 6px 8px;
+          color: var(--color-text-secondary);
+          font-size: 11px;
+          font-weight: 700;
+        }
+        .section-progress .active {
+          background: var(--color-primary-light);
+          color: var(--color-primary-dark);
+        }
+        .section-progress span {
+          display: grid;
+          place-items: center;
+          width: 18px;
+          height: 18px;
+          border-radius: 9999px;
+          background: #fff;
+          font-size: 10px;
+        }
+        .section-progress p {
+          margin: 0;
+        }
+        .profile-section {
+          border: 1px solid var(--color-surface-3);
+          border-radius: 22px;
+          background: linear-gradient(180deg, #fff, var(--color-surface-2));
+          padding: 16px;
+        }
+        .section-heading {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .section-heading span {
+          display: grid;
+          place-items: center;
+          width: 28px;
+          height: 28px;
+          border-radius: 9999px;
+          background: var(--color-primary-light);
+          color: var(--color-primary-dark);
+          font-size: 11px;
+          font-weight: 800;
+        }
+        .section-heading h2 {
+          margin: 0;
+          color: var(--color-text-primary);
+          font-size: 15px;
+        }
+        :global(.preview-card) {
+          background: linear-gradient(180deg, var(--color-primary-light), #fff);
+          border-color: #d9f1e2;
+          border-radius: 22px;
+        }
+      `}</style>
     </div>
   );
 }

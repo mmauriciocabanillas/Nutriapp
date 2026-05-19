@@ -1,5 +1,5 @@
-import { PreparingScreen } from "@/components/entry/SplashScreen";
+import { AppLoadingScreen } from "@/components/entry/AppLoadingScreen";
 
 export default function Loading() {
-  return <PreparingScreen message="Preparando tu panel..." />;
+  return <AppLoadingScreen />;
 }

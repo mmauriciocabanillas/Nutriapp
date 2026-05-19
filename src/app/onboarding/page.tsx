@@ -63,12 +63,12 @@ export default function OnboardingPage() {
         <div className="entry-logo">◉</div>
         <p>Empecemos</p>
         <h1>Configura tu perfil</h1>
-        <span>Solo usaremos datos que ya existen en tu perfil real.</span>
+        <span>Perfil, metricas y objetivo en un solo flujo.</span>
       </div>
 
       {/* Pasos visuales */}
       <div className="onboarding-progress">
-        {["Perfil", "Objetivo", "Salud"].map((step, i) => (
+        {["Datos", "Metricas", "Objetivo"].map((step, i) => (
           <div key={step}>
             <span className={i === 0 ? "active" : ""} />
             <p>{step}</p>

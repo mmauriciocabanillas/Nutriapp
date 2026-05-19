@@ -33,11 +33,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 
         <div
           className={cx(
-            "relative rounded-[1rem] bg-[var(--color-surface-2)]",
+            "relative rounded-2xl bg-white",
             "border transition-all duration-150",
             error
-              ? "border-danger/60"
-              : "border-[var(--color-surface-3)] focus-within:border-[var(--color-primary)]"
+              ? "border-[#fecaca]"
+              : "border-[var(--color-surface-3)] focus-within:border-[var(--color-primary)] focus-within:shadow-[0_0_0_3px_rgba(61,187,110,0.12)]"
           )}
         >
           <select
@@ -70,7 +70,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 
         {error && (
           <p className="text-xs text-danger flex items-center gap-1">
-            <span>⚠</span> {error}
+            <span>!</span> {error}
           </p>
         )}
         {hint && !error && <p className="text-xs text-[var(--color-text-secondary)]">{hint}</p>}

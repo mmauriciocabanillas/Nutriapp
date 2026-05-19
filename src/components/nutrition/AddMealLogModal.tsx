@@ -143,9 +143,12 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
                 </button>
               ))}
             </div>
-            <button className="btn btn--primary" onClick={() => setStep('food')}>
-              Continuar →
-            </button>
+            <div className="step__actions">
+              <button className="btn btn--ghost" onClick={onClose}>Cancelar</button>
+              <button className="btn btn--primary" onClick={() => setStep('food')}>
+                Continuar →
+              </button>
+            </div>
           </div>
         )}
 
@@ -157,7 +160,10 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
             </p>
             <FoodSearch onSelect={handleFoodSelect} />
             <BarcodeFlow onConfirm={handleBarcodeConfirm} />
-            <button className="btn btn--ghost" onClick={() => setStep('type')}>← Atrás</button>
+            <div className="step__actions">
+              <button className="btn btn--ghost" onClick={() => setStep('type')}>← Atrás</button>
+              <button className="btn btn--ghost" onClick={onClose}>Cancelar</button>
+            </div>
           </div>
         )}
 
@@ -181,6 +187,7 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
 
             {preview && (
               <div className="preview">
+                <p className="preview__title">Resumen nutricional</p>
                 <div className="preview__item">
                   <span>{preview.kcal}</span><small>kcal</small>
                 </div>
@@ -233,11 +240,11 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
           display: flex;
           flex-direction: column;
           width: 100%;
-          max-height: min(78%, calc(100% - 24px));
+          max-height: min(88%, calc(100% - 24px));
           overflow: hidden;
           background: var(--color-surface);
           border-radius: 1.5rem 1.5rem 0 0;
-          padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom, 0px));
+          padding: 1rem 1.25rem 0;
           box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.18);
         }
         .modal__handle {
@@ -256,8 +263,10 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
           flex-direction: column;
           gap: 1rem;
           overflow-y: auto;
-          padding-bottom: 0.25rem;
+          padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+          scrollbar-width: none;
         }
+        .step::-webkit-scrollbar { display: none; }
         .step__label { font-size: 0.875rem; font-weight: 500; color: var(--muted, #64748b); margin: 0; }
         .step__food-name { font-size: 1rem; font-weight: 600; margin: 0; }
         .step__actions {
@@ -267,8 +276,8 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
           gap: 0.75rem;
           justify-content: flex-end;
           margin-top: auto;
-          padding-top: 0.75rem;
-          background: var(--color-surface);
+          padding: 0.75rem 0 calc(1rem + env(safe-area-inset-bottom, 0px));
+          background: linear-gradient(180deg, rgba(255,255,255,0), var(--color-surface) 28%);
         }
         .meal-types { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
         .meal-type-btn {
@@ -296,7 +305,17 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
           display: grid; grid-template-columns: repeat(4, 1fr);
           gap: 0.5rem; padding: 1rem;
           background: var(--color-primary-light);
+          border: 1px solid #d9f1e2;
           border-radius: 1rem;
+        }
+        .preview__title {
+          grid-column: 1 / -1;
+          margin: 0 0 2px;
+          color: var(--color-primary-dark);
+          font-size: 0.75rem;
+          font-weight: 800;
+          letter-spacing: .08em;
+          text-transform: uppercase;
         }
         .preview__item {
           display: flex; flex-direction: column; align-items: center; gap: 0.125rem;
@@ -323,12 +342,6 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
         .btn--ghost {
           background: transparent; color: var(--muted, #64748b);
           border: 1.5px solid var(--border, #e2e8f0);
-        }
-        .step > .btn {
-          position: sticky;
-          bottom: 0;
-          margin-top: auto;
-          background-clip: padding-box;
         }
       `}</style>
     </div>

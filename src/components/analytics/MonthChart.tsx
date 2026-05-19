@@ -28,6 +28,7 @@ export default function MonthChart({ data }: { data: MonthAnalytics }) {
       <section>
         <h3>Cumplimiento mensual</h3>
         {!data.has_configured_targets && <p className="meta-state">Sin meta configurada.</p>}
+        {!hasCalories && <p className="empty-state">Aun no hay comidas registradas este mes.</p>}
         <div className="month-compliance">
           {data.days.map((day) => (
             <span
@@ -79,12 +80,13 @@ export default function MonthChart({ data }: { data: MonthAnalytics }) {
       <style jsx>{`
         .month-root { display: flex; flex-direction: column; gap: 18px; }
         .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        section { display: flex; flex-direction: column; gap: 10px; border-radius: 20px; background: var(--color-surface-2); padding: 16px; }
+        section { display: flex; flex-direction: column; gap: 10px; border-radius: 22px; background: var(--color-surface-2); padding: 16px; }
         h3 { margin: 0; color: var(--color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
-        .meta-state, .legend { margin: 0; color: var(--color-text-secondary); font-size: 12px; }
+        .meta-state, .legend, .empty-state { margin: 0; color: var(--color-text-secondary); font-size: 12px; }
+        .empty-state { border-radius: 16px; background: #fff; border: 1px solid var(--color-surface-3); padding: 12px; }
         .month-compliance { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
         .month-compliance span { display: block; aspect-ratio: 1; border-radius: 8px; }
-        .empty { background: var(--color-surface); }
+        .empty { background: var(--color-surface); border: 1px solid var(--color-surface-3); }
         .partial { background: #fed7aa; }
         .complete { background: var(--color-primary); }
         .weight-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

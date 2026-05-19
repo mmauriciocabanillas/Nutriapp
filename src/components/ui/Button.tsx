@@ -15,13 +15,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<Variant, string> = {
   primary: [
-    "bg-[var(--color-primary)] text-white font-semibold",
+    "bg-[var(--color-primary)] text-white font-semibold shadow-[0_10px_22px_rgba(61,187,110,0.22)]",
     "hover:bg-[var(--color-primary-dark)] active:scale-[0.98]",
     "disabled:opacity-50 disabled:cursor-not-allowed",
   ].join(" "),
   secondary: [
-    "bg-[var(--color-surface-2)] text-[var(--color-text-primary)] border border-[var(--color-surface-3)]",
-    "hover:bg-[var(--color-surface-3)] hover:border-[var(--color-primary)]/40",
+    "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)] border border-[#d9f1e2]",
+    "hover:bg-[#dff4e7] hover:border-[var(--color-primary)]/40",
     "active:scale-[0.98]",
   ].join(" "),
   ghost: [
@@ -30,16 +30,16 @@ const variantClasses: Record<Variant, string> = {
     "active:scale-[0.98]",
   ].join(" "),
   danger: [
-    "bg-danger/10 text-danger border border-danger/30",
-    "hover:bg-danger/20",
+    "bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca]",
+    "hover:bg-[#fee2e2]",
     "active:scale-[0.98]",
   ].join(" "),
 };
 
 const sizeClasses: Record<Size, string> = {
-  sm: "h-9 px-4 text-sm rounded-input",
-  md: "h-11 px-5 text-sm rounded-input",
-  lg: "h-13 px-6 text-base rounded-card",
+  sm: "h-9 px-4 text-sm rounded-full",
+  md: "h-11 px-5 text-sm rounded-full",
+  lg: "h-13 px-6 text-base rounded-full",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -74,7 +74,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {loading ? (
           <>
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-            <span>Cargando…</span>
+            <span>Cargando...</span>
           </>
         ) : (
           children

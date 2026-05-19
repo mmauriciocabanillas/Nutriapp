@@ -89,10 +89,14 @@ export function RecipeBuilder({ onSaved, onCancel }: RecipeBuilderProps) {
 
   return (
     <div className="builder">
-      <h2 className="builder__title">Nueva receta</h2>
+      <div className="builder__head">
+        <span>Receta</span>
+        <h2 className="builder__title">Nueva receta</h2>
+        <p>Combina alimentos reales y revisa el aporte por porcion antes de guardar.</p>
+      </div>
 
       {/* Name & servings */}
-      <div className="field">
+      <section className="builder-card field">
         <label className="field__label">Nombre</label>
         <input
           className="field__input"
@@ -100,9 +104,9 @@ export function RecipeBuilder({ onSaved, onCancel }: RecipeBuilderProps) {
           onChange={(e) => setName(e.target.value)}
           placeholder="ej. Avena con frutas"
         />
-      </div>
+      </section>
 
-      <div className="row">
+      <section className="builder-card row">
         <div className="field" style={{ flex: 1 }}>
           <label className="field__label">Porciones</label>
           <input
@@ -121,10 +125,10 @@ export function RecipeBuilder({ onSaved, onCancel }: RecipeBuilderProps) {
             placeholder="Opcional…"
           />
         </div>
-      </div>
+      </section>
 
       {/* Ingredient adder */}
-      <div className="field">
+      <section className="builder-card field">
         <label className="field__label">Agregar ingrediente</label>
         <FoodSearch
           onSelect={setPendingFood}
@@ -148,10 +152,15 @@ export function RecipeBuilder({ onSaved, onCancel }: RecipeBuilderProps) {
             </button>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Ingredient list */}
-      {ingredients.length > 0 && (
+      {ingredients.length === 0 ? (
+        <div className="empty-ingredients">
+          <strong>Sin ingredientes aun</strong>
+          <span>Busca un alimento, define gramos y agregalo a la receta.</span>
+        </div>
+      ) : (
         <ul className="ing-list">
           {ingredients.map((ing, i) => (
             <li key={i} className="ing-item">
@@ -200,7 +209,11 @@ export function RecipeBuilder({ onSaved, onCancel }: RecipeBuilderProps) {
 
       <style jsx>{`
         .builder { display: flex; flex-direction: column; gap: 1rem; color: var(--color-text-primary); }
+        .builder__head { border-radius: 1.25rem; background: linear-gradient(180deg, var(--color-primary-light), #fff); border: 1px solid #d9f1e2; padding: 1rem; }
+        .builder__head span { color: var(--color-primary-dark); font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        .builder__head p { margin: .35rem 0 0; color: var(--color-text-secondary); font-size: .8rem; line-height: 1.35; }
         .builder__title { font-size: 1.25rem; font-weight: 700; margin: 0; }
+        .builder-card { border: 1px solid var(--color-surface-3); border-radius: 1.25rem; background: var(--color-surface); padding: 1rem; }
         .field { display: flex; flex-direction: column; gap: 0.375rem; }
         .field__label { font-size: 0.8rem; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
         .field__input {
@@ -212,7 +225,7 @@ export function RecipeBuilder({ onSaved, onCancel }: RecipeBuilderProps) {
         .row { display: flex; gap: 0.75rem; }
         .pending-row {
           display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;
-          padding: 0.625rem; background: var(--color-surface); border-radius: 1rem;
+          padding: 0.625rem; background: var(--color-primary-light); border: 1px solid #d9f1e2; border-radius: 1rem;
         }
         .pending-row__name { flex: 1; font-size: 0.85rem; font-weight: 500; }
         .pending-row__grams {
@@ -223,14 +236,17 @@ export function RecipeBuilder({ onSaved, onCancel }: RecipeBuilderProps) {
         .ing-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
         .ing-item {
           display: flex; align-items: center; gap: 0.5rem;
-          padding: 0.625rem 0.875rem; background: var(--color-surface); border-radius: 0.9rem;
+          padding: 0.75rem 0.875rem; background: var(--color-surface); border: 1px solid var(--color-surface-3); border-radius: 1rem;
         }
         .ing-item__name { flex: 1; font-size: 0.85rem; font-weight: 500; }
         .ing-item__grams, .ing-item__kcal { font-size: 0.8rem; color: var(--color-text-secondary); }
         .ing-item__remove { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 0.875rem; }
         .preview-box {
-          padding: 1rem; background: var(--color-primary-light); border-radius: 1rem;
+          padding: 1rem; background: var(--color-primary-light); border: 1px solid #d9f1e2; border-radius: 1.25rem;
         }
+        .empty-ingredients { display: flex; flex-direction: column; gap: 4px; border: 1px dashed var(--color-surface-3); border-radius: 1.25rem; background: var(--color-surface); padding: 1rem; }
+        .empty-ingredients strong { font-size: .9rem; }
+        .empty-ingredients span { color: var(--color-text-secondary); font-size: .8rem; line-height: 1.35; }
         .preview-box__title { font-size: 0.75rem; font-weight: 600; color: var(--color-text-secondary); margin: 0 0 0.625rem; text-transform: uppercase; letter-spacing: 0.04em; }
         .preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
         .preview-cell { display: flex; flex-direction: column; align-items: center; }

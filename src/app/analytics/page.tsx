@@ -68,6 +68,8 @@ export default function AnalyticsPage() {
       ? `${format(new Date(weekData.week_start), 'd MMM', { locale: es })} – ${format(new Date(weekData.week_end), 'd MMM yyyy', { locale: es })}`
       : format(refDate, "'Semana del' d 'de' MMMM yyyy", { locale: es })
     : format(refDate, 'MMMM yyyy', { locale: es });
+  const monthWeightLogs = monthData?.days.filter((day) => day.weight_kg !== null) ?? [];
+  const latestMonthWeight = monthWeightLogs[monthWeightLogs.length - 1]?.weight_kg ?? null;
 
   return (
     <main className="analytics-page">
@@ -99,17 +101,24 @@ export default function AnalyticsPage() {
       {!loading && !error && period === 'week' && weekData && <WeekChart data={weekData} dri={dri} view={report} />}
       {!loading && !error && period === 'month' && monthData && (
         <>
-          <WeightLogPanel onSaved={fetchData} />
+          <WeightLogPanel
+            onSaved={fetchData}
+            history={{
+              count: monthWeightLogs.length,
+              latestWeightKg: latestMonthWeight,
+              changeKg: monthData.weight_change_kg,
+            }}
+          />
           <MonthChart data={monthData} />
         </>
       )}
       <style jsx>{`
-        .analytics-page { min-height: 100%; padding: 20px; display: flex; flex-direction: column; gap: 16px; color: var(--color-text-primary); }
+        .analytics-page { min-height: 100%; padding: 20px; display: flex; flex-direction: column; gap: 16px; color: var(--color-text-primary); background: var(--color-surface); }
         header p { margin: 0 0 4px; color: var(--color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
         header h1 { margin: 0; font-size: 26px; }
-        .pill-tabs { display: flex; gap: 6px; border-radius: 9999px; background: var(--color-surface-2); padding: 4px; }
-        .pill-tabs button { flex: 1; border: 0; border-radius: 9999px; background: transparent; color: var(--color-text-secondary); padding: 10px; font-size: 13px; font-weight: 600; }
-        .pill-tabs .active { background: var(--color-nav-bg); color: #fff; }
+        .pill-tabs { display: flex; gap: 6px; border-radius: 9999px; background: var(--color-surface-2); padding: 4px; border: 1px solid var(--color-surface-3); }
+        .pill-tabs button { flex: 1; border: 0; border-radius: 9999px; background: transparent; color: var(--color-text-secondary); padding: 10px; font-size: 13px; font-weight: 700; }
+        .pill-tabs .active { background: var(--color-primary); color: #fff; box-shadow: 0 8px 20px rgba(61,187,110,.24); }
         .period-nav { display: flex; align-items: center; gap: 10px; }
         .period-nav button { border: 0; border-radius: 9999px; background: var(--color-surface-2); padding: 6px 14px; font-size: 20px; }
         .period-nav span { flex: 1; text-align: center; font-weight: 600; text-transform: capitalize; }

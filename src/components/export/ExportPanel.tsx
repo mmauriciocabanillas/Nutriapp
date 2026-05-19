@@ -127,9 +127,9 @@ export default function ExportPanel() {
 
       <style jsx>{`
         .export-panel {
-          background: var(--color-surface-2);
+          background: var(--color-surface);
           border: 1px solid var(--color-surface-3);
-          border-radius: 20px;
+          border-radius: 22px;
           padding: 20px;
           display: flex;
           flex-direction: column;
@@ -196,7 +196,7 @@ export default function ExportPanel() {
         }
         .date-field input {
           border: 1px solid var(--color-surface-3);
-          border-radius: 10px;
+          border-radius: 16px;
           background: var(--color-surface);
           padding: 7px 10px;
           color: var(--color-text-primary);
@@ -230,7 +230,7 @@ export default function ExportPanel() {
           align-items: center;
           gap: 2px;
           border: 1px solid var(--color-surface-3);
-          border-radius: 14px;
+          border-radius: 16px;
           background: var(--color-surface);
           color: var(--color-text-secondary);
           padding: 10px 14px;
@@ -280,7 +280,7 @@ export default function ExportPanel() {
           height: 16px;
           display: inline-block;
           border: 2px solid #00000040;
-          border-top-color: #000;
+          border-top-color: #fff;
           border-radius: 50%;
           animation: spin .7s linear infinite;
         }

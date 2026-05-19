@@ -59,7 +59,7 @@ export default function DiaryPage({ searchParams }: DiaryPageProps) {
         .diary-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px; }
         .diary-header p { margin: 0 0 4px; color: var(--color-text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
         .diary-header h1 { margin: 0; font-size: 24px; text-transform: capitalize; }
-        .diary-header__date { border: 1px solid var(--color-surface-3); border-radius: 9999px; padding: 8px 12px; background: var(--color-surface-2); color: var(--color-text-primary); }
+        .diary-header__date { border: 1px solid var(--color-surface-3); border-radius: 9999px; padding: 8px 12px; background: #fff; color: var(--color-text-primary); }
         .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 0 20px 4px; }
         .week-strip button { display: flex; min-height: 58px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 18px; background: var(--color-surface-2); color: var(--color-text-secondary); }
         .week-strip button.active { background: var(--color-nav-bg); color: #fff; }

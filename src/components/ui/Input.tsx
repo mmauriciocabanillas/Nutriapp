@@ -28,11 +28,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div
           className={cx(
-            "flex items-center rounded-[1rem] bg-[var(--color-surface-2)]",
+            "flex items-center rounded-2xl bg-white",
             "border transition-all duration-150",
             error
-              ? "border-danger/60 focus-within:border-danger"
-              : "border-[var(--color-surface-3)] focus-within:border-[var(--color-primary)]"
+              ? "border-[#fecaca] focus-within:border-[#dc2626]"
+              : "border-[var(--color-surface-3)] focus-within:border-[var(--color-primary)] focus-within:shadow-[0_0_0_3px_rgba(61,187,110,0.12)]"
           )}
         >
           {prefix && (
@@ -64,7 +64,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         {error && (
           <p className="text-xs text-danger flex items-center gap-1">
-            <span>⚠</span> {error}
+            <span>!</span> {error}
           </p>
         )}
         {hint && !error && (
