@@ -44,6 +44,7 @@ function computeRecipeTotals(
 // ── Create recipe ──────────────────────────────────────────────
 
 export async function createRecipe(
+  userId: string,
   recipe: RecipeInsert,
   ingredients: RecipeIngredientInsert[]
 ): Promise<Recipe> {
@@ -71,7 +72,7 @@ export async function createRecipe(
   // 2. Insert recipe
   const { data: newRecipe, error: recipeError } = await db
     .from('recipes')
-    .insert({ ...recipe, ...totals })
+    .insert({ ...recipe, ...totals, user_id: userId })
     .select()
     .single();
 
@@ -92,7 +93,7 @@ export async function createRecipe(
 
 // ── Get recipe with ingredients ────────────────────────────────
 
-export async function getRecipe(id: string): Promise<Recipe | null> {
+export async function getRecipe(userId: string, id: string): Promise<Recipe | null> {
   const db = getSupabase();
 
   const { data } = await db
@@ -105,6 +106,7 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
       )
     `)
     .eq('id', id)
+    .eq('user_id', userId)
     .maybeSingle();
 
   return data as Recipe | null;
@@ -112,11 +114,12 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
 
 // ── List all recipes (summary) ─────────────────────────────────
 
-export async function listRecipes(): Promise<Recipe[]> {
+export async function listRecipes(userId: string): Promise<Recipe[]> {
   const db = getSupabase();
   const { data, error } = await db
     .from('recipes')
     .select('id, name, servings, total_kcal, total_protein_g, total_carbs_g, total_fat_g, created_at, updated_at')
+    .eq('user_id', userId)
     .order('name');
 
   if (error) throw new Error(`Failed to list recipes: ${error.message}`);
@@ -126,11 +129,14 @@ export async function listRecipes(): Promise<Recipe[]> {
 // ── Update recipe (re-compute totals) ─────────────────────────
 
 export async function updateRecipe(
+  userId: string,
   id: string,
   recipe: Partial<RecipeInsert>,
   ingredients?: RecipeIngredientInsert[]
 ): Promise<Recipe> {
   const db = getSupabase();
+  const existing = await getRecipe(userId, id);
+  if (!existing) throw new Error('Recipe not found');
 
   if (ingredients) {
     // Delete old ingredients and re-insert
@@ -152,6 +158,7 @@ export async function updateRecipe(
       .from('recipes')
       .update({ ...recipe, ...totals })
       .eq('id', id)
+      .eq('user_id', userId)
       .select()
       .single();
 
@@ -163,6 +170,7 @@ export async function updateRecipe(
     .from('recipes')
     .update(recipe)
     .eq('id', id)
+    .eq('user_id', userId)
     .select()
     .single();
 
@@ -172,10 +180,10 @@ export async function updateRecipe(
 
 // ── Delete recipe ──────────────────────────────────────────────
 
-export async function deleteRecipe(id: string): Promise<void> {
+export async function deleteRecipe(userId: string, id: string): Promise<void> {
   const db = getSupabase();
   // recipe_ingredients cascade deletes
-  const { error } = await db.from('recipes').delete().eq('id', id);
+  const { error } = await db.from('recipes').delete().eq('id', id).eq('user_id', userId);
   if (error) throw new Error(error.message);
 }
 

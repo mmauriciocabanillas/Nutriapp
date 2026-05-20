@@ -21,7 +21,7 @@ function mealKey(items: HabitItem[]): string {
 
 // ── Detect habits from recent meal_logs ───────────────────────
 
-export async function detectAndSaveHabits(): Promise<Habit[]> {
+export async function detectAndSaveHabits(userId: string): Promise<Habit[]> {
   const db = getSupabase();
 
   const since = new Date();
@@ -31,6 +31,7 @@ export async function detectAndSaveHabits(): Promise<Habit[]> {
   const { data: logs, error } = await db
     .from('meal_logs')
     .select('meal_date, meal_type, food_id, grams, food:foods_master(id, name)')
+    .eq('user_id', userId)
     .not('food_id', 'is', null)
     .gte('meal_date', since.toISOString().slice(0, 10))
     .order('meal_date');
@@ -88,6 +89,7 @@ export async function detectAndSaveHabits(): Promise<Habit[]> {
       .from('habits')
       .upsert(
         {
+          user_id: userId,
           meal_type: combo.meal_type,
           label,
           occurrence_count: combo.count,
@@ -95,7 +97,7 @@ export async function detectAndSaveHabits(): Promise<Habit[]> {
           items: combo.items,
         },
         {
-          onConflict: 'label',  // label is the natural key for now
+          onConflict: 'user_id,label',
           ignoreDuplicates: false,
         }
       )
@@ -110,11 +112,12 @@ export async function detectAndSaveHabits(): Promise<Habit[]> {
 
 // ── List habits by meal type ───────────────────────────────────
 
-export async function listHabits(mealType?: MealType): Promise<Habit[]> {
+export async function listHabits(userId: string, mealType?: MealType): Promise<Habit[]> {
   const db = getSupabase();
   let query = db
     .from('habits')
     .select('*')
+    .eq('user_id', userId)
     .order('occurrence_count', { ascending: false });
 
   if (mealType) query = query.eq('meal_type', mealType);
@@ -127,6 +130,7 @@ export async function listHabits(mealType?: MealType): Promise<Habit[]> {
 // ── Apply a habit (bulk-add its items to meal_logs) ────────────
 
 export async function applyHabit(
+  userId: string,
   habitId: string,
   targetDate: string
 ): Promise<void> {
@@ -136,6 +140,7 @@ export async function applyHabit(
     .from('habits')
     .select('*')
     .eq('id', habitId)
+    .eq('user_id', userId)
     .single();
 
   if (error || !habit) throw new Error(`Habit not found: ${habitId}`);
@@ -145,7 +150,7 @@ export async function applyHabit(
   const { addMealLog } = await import('./meal-logs');
 
   for (const item of h.items) {
-    await addMealLog({
+    await addMealLog(userId, {
       meal_date: targetDate,
       meal_type: h.meal_type,
       food_id: item.food_id,
@@ -157,7 +162,8 @@ export async function applyHabit(
   await db
     .from('habits')
     .update({ last_used_at: new Date().toISOString() })
-    .eq('id', habitId);
+    .eq('id', habitId)
+    .eq('user_id', userId);
 }
 
 // ── Label builder ──────────────────────────────────────────────

@@ -13,6 +13,7 @@ import type { MealLog, MealLogInsert, FoodMaster, Recipe, FoodSource, Confidence
 // ── Resolve nutrient snapshot for a log entry ──────────────────
 
 async function resolveNutrientSnapshot(
+  userId: string,
   insert: MealLogInsert
 ): Promise<{
   snapshot: ReturnType<typeof scaleNutrients>;
@@ -47,6 +48,7 @@ async function resolveNutrientSnapshot(
       .from('recipes')
       .select('*')
       .eq('id', insert.recipe_id)
+      .eq('user_id', userId)
       .single();
 
     if (!recipe) throw new Error(`Recipe not found: ${insert.recipe_id}`);
@@ -100,11 +102,12 @@ async function resolveNutrientSnapshot(
 
 // ── Add meal log ───────────────────────────────────────────────
 
-export async function addMealLog(insert: MealLogInsert): Promise<MealLog> {
+export async function addMealLog(userId: string, insert: MealLogInsert): Promise<MealLog> {
   const db = getSupabase();
-  const { snapshot, source, confidence } = await resolveNutrientSnapshot(insert);
+  const { snapshot, source, confidence } = await resolveNutrientSnapshot(userId, insert);
 
   const row = {
+    user_id: userId,
     meal_date: insert.meal_date,
     meal_type: insert.meal_type,
     food_id: insert.food_id ?? null,
@@ -134,7 +137,7 @@ export async function addMealLog(insert: MealLogInsert): Promise<MealLog> {
 
 // ── Get logs for a date ────────────────────────────────────────
 
-export async function getMealLogsByDate(date: string): Promise<MealLog[]> {
+export async function getMealLogsByDate(userId: string, date: string): Promise<MealLog[]> {
   const db = getSupabase();
   const { data, error } = await db
     .from('meal_logs')
@@ -143,6 +146,7 @@ export async function getMealLogsByDate(date: string): Promise<MealLog[]> {
       food:foods_master ( id, name, category ),
       recipe:recipes ( id, name )
     `)
+    .eq('user_id', userId)
     .eq('meal_date', date)
     .order('logged_at');
 
@@ -153,6 +157,7 @@ export async function getMealLogsByDate(date: string): Promise<MealLog[]> {
 // ── Update meal log ────────────────────────────────────────────
 
 export async function updateMealLog(
+  userId: string,
   id: string,
   update: Partial<Pick<MealLogInsert, 'grams' | 'meal_type' | 'notes' | 'confidence'>>
 ): Promise<MealLog> {
@@ -160,7 +165,7 @@ export async function updateMealLog(
 
   // If grams changed, recompute nutrient snapshot
   if (update.grams !== undefined) {
-    const { data: existing } = await db.from('meal_logs').select('*').eq('id', id).single();
+    const { data: existing } = await db.from('meal_logs').select('*').eq('id', id).eq('user_id', userId).single();
     if (!existing) throw new Error(`Meal log not found: ${id}`);
     const log = existing as MealLog;
 
@@ -173,12 +178,13 @@ export async function updateMealLog(
       confidence: update.confidence ?? log.confidence,
       notes: update.notes ?? log.notes ?? undefined,
     };
-    const { snapshot } = await resolveNutrientSnapshot(reinsert);
+    const { snapshot } = await resolveNutrientSnapshot(userId, reinsert);
 
     const { data, error } = await db
       .from('meal_logs')
       .update({ ...update, kcal: snapshot.kcal, protein_g: snapshot.protein_g, carbs_g: snapshot.carbs_g, fat_g: snapshot.fat_g, fiber_g: snapshot.fiber_g })
       .eq('id', id)
+      .eq('user_id', userId)
       .select(`*, food:foods_master(id,name,category), recipe:recipes(id,name)`)
       .single();
 
@@ -190,6 +196,7 @@ export async function updateMealLog(
     .from('meal_logs')
     .update(update)
     .eq('id', id)
+    .eq('user_id', userId)
     .select(`*, food:foods_master(id,name,category), recipe:recipes(id,name)`)
     .single();
 
@@ -199,8 +206,8 @@ export async function updateMealLog(
 
 // ── Delete meal log ────────────────────────────────────────────
 
-export async function deleteMealLog(id: string): Promise<void> {
+export async function deleteMealLog(userId: string, id: string): Promise<void> {
   const db = getSupabase();
-  const { error } = await db.from('meal_logs').delete().eq('id', id);
+  const { error } = await db.from('meal_logs').delete().eq('id', id).eq('user_id', userId);
   if (error) throw new Error(error.message);
 }

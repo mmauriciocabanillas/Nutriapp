@@ -1,7 +1,5 @@
 /**
- * Queries CRUD para `user_settings`.
- *
- * Al igual que user_profile, es un registro único.
+ * Queries CRUD para `user_settings`, aisladas por usuario autenticado.
  */
 
 import { supabase } from "@/db/supabase";
@@ -12,10 +10,6 @@ import {
   rowToSettings,
 } from "@/db/types";
 
-/** ID fijo de la única configuración de la app. */
-export const SETTINGS_ID = "00000000-0000-0000-0000-000000000002";
-
-/** Valores por defecto aplicados en el primer uso. */
 export const DEFAULT_SETTINGS: Omit<UserSettings, "id"> = {
   weightUnit: "kg",
   heightUnit: "cm",
@@ -26,35 +20,45 @@ export const DEFAULT_SETTINGS: Omit<UserSettings, "id"> = {
   notificationsEnabled: false,
 };
 
-// ─── Read ──────────────────────────────────────────────────────────────────────
+async function resolveUserId(userId?: string): Promise<string> {
+  if (userId) return userId;
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) throw new Error("Usuario no autenticado");
+  return data.user.id;
+}
 
-export async function getSettings(): Promise<UserSettings> {
+export async function getSettings(userId?: string): Promise<UserSettings> {
+  const ownerId = await resolveUserId(userId);
   const { data, error } = await supabase
     .from("user_settings")
     .select("*")
-    .eq("id", SETTINGS_ID)
+    .eq("user_id", ownerId)
     .maybeSingle();
 
   if (error) throw new Error(`getSettings: ${error.message}`);
 
-  // Si no existe aún, devolvemos defaults (se crearán al primer upsert)
   if (!data) {
-    return { id: SETTINGS_ID, ...DEFAULT_SETTINGS };
+    return { id: "", ...DEFAULT_SETTINGS };
   }
 
   return rowToSettings(data as UserSettingsRow);
 }
 
-// ─── Upsert ────────────────────────────────────────────────────────────────────
-
 export async function upsertSettings(
-  settings: Omit<UserSettings, "id">
+  userIdOrSettings: string | Omit<UserSettings, "id">,
+  maybeSettings?: Omit<UserSettings, "id">
 ): Promise<UserSettings> {
-  const row = settingsToRow({ ...settings, id: SETTINGS_ID });
+  const ownerId = typeof userIdOrSettings === "string"
+    ? userIdOrSettings
+    : await resolveUserId();
+  const settings = typeof userIdOrSettings === "string" ? maybeSettings : userIdOrSettings;
+  if (!settings) throw new Error("Settings requeridos");
+
+  const row = settingsToRow({ ...settings, user_id: ownerId });
 
   const { data, error } = await supabase
     .from("user_settings")
-    .upsert(row, { onConflict: "id" })
+    .upsert(row, { onConflict: "user_id" })
     .select()
     .single();
 

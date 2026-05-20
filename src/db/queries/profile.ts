@@ -1,8 +1,5 @@
 /**
- * Queries CRUD para `user_profile`.
- *
- * La tabla está diseñada para UN único registro (el perfil del usuario propietario).
- * Todas las operaciones usan upsert sobre el mismo id fijo.
+ * Queries CRUD para `user_profile`, aisladas por usuario autenticado.
  */
 
 import { supabase } from "@/db/supabase";
@@ -13,16 +10,19 @@ import {
   rowToProfile,
 } from "@/db/types";
 
-/** ID fijo del único perfil de la app. */
-export const PROFILE_ID = "00000000-0000-0000-0000-000000000001";
+async function resolveUserId(userId?: string): Promise<string> {
+  if (userId) return userId;
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) throw new Error("Usuario no autenticado");
+  return data.user.id;
+}
 
-// ─── Read ──────────────────────────────────────────────────────────────────────
-
-export async function getProfile(): Promise<UserProfile | null> {
+export async function getProfile(userId?: string): Promise<UserProfile | null> {
+  const ownerId = await resolveUserId(userId);
   const { data, error } = await supabase
     .from("user_profile")
     .select("*")
-    .eq("id", PROFILE_ID)
+    .eq("user_id", ownerId)
     .maybeSingle();
 
   if (error) throw new Error(`getProfile: ${error.message}`);
@@ -31,36 +31,35 @@ export async function getProfile(): Promise<UserProfile | null> {
   return rowToProfile(data as UserProfileRow);
 }
 
-// ─── Upsert ────────────────────────────────────────────────────────────────────
-
 export async function upsertProfile(
-  profile: Omit<UserProfile, "id">
+  userIdOrProfile: string | Omit<UserProfile, "id">,
+  maybeProfile?: Omit<UserProfile, "id">
 ): Promise<UserProfile> {
-  const row = profileToRow({ ...profile, id: PROFILE_ID });
+  const ownerId = typeof userIdOrProfile === "string"
+    ? userIdOrProfile
+    : await resolveUserId();
+  const profile = typeof userIdOrProfile === "string" ? maybeProfile : userIdOrProfile;
+  if (!profile) throw new Error("Perfil requerido");
 
-  const { error } = await supabase
+  const row = profileToRow({ ...profile, user_id: ownerId });
+
+  const { data, error } = await supabase
     .from("user_profile")
-    .upsert(row, { onConflict: "id" });
+    .upsert(row, { onConflict: "user_id" })
+    .select()
+    .single();
 
   if (error) throw new Error(`upsertProfile: ${error.message}`);
 
-  // No dependemos de un SELECT posterior para confirmar el guardado.
-  // El upsert ya valida persistencia; esto evita bloquear el flujo si la
-  // lectura posterior queda restringida por RLS en el proyecto remoto.
-  return rowToProfile({
-    ...row,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  } as UserProfileRow);
+  return rowToProfile(data as UserProfileRow);
 }
 
-// ─── Delete (reset) ────────────────────────────────────────────────────────────
-
-export async function deleteProfile(): Promise<void> {
+export async function deleteProfile(userId?: string): Promise<void> {
+  const ownerId = await resolveUserId(userId);
   const { error } = await supabase
     .from("user_profile")
     .delete()
-    .eq("id", PROFILE_ID);
+    .eq("user_id", ownerId);
 
   if (error) throw new Error(`deleteProfile: ${error.message}`);
 }

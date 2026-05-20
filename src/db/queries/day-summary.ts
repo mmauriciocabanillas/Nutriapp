@@ -10,13 +10,14 @@ import type { DaySummary, MealLog } from '@/types/nutrition';
 
 // ── Compute and upsert day summary ────────────────────────────
 
-export async function computeAndSaveDaySummary(date: string): Promise<DaySummary> {
+export async function computeAndSaveDaySummary(userId: string, date: string): Promise<DaySummary> {
   const db = getSupabase();
 
   // Fetch all logs for the day
   const { data: logs, error } = await db
     .from('meal_logs')
     .select('kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg, confidence')
+    .eq('user_id', userId)
     .eq('meal_date', date);
 
   if (error) throw new Error(`Failed to fetch logs for ${date}: ${error.message}`);
@@ -59,6 +60,7 @@ export async function computeAndSaveDaySummary(date: string): Promise<DaySummary
   );
 
   const summary = {
+    user_id: userId,
     summary_date: date,
     ...rounded,
     reliability: flag,
@@ -69,7 +71,7 @@ export async function computeAndSaveDaySummary(date: string): Promise<DaySummary
 
   const { data, error: upsertError } = await db
     .from('day_summary')
-    .upsert(summary, { onConflict: 'summary_date' })
+    .upsert(summary, { onConflict: 'user_id,summary_date' })
     .select()
     .single();
 
@@ -79,11 +81,12 @@ export async function computeAndSaveDaySummary(date: string): Promise<DaySummary
 
 // ── Get day summary ────────────────────────────────────────────
 
-export async function getDaySummary(date: string): Promise<DaySummary | null> {
+export async function getDaySummary(userId: string, date: string): Promise<DaySummary | null> {
   const db = getSupabase();
   const { data } = await db
     .from('day_summary')
     .select('*')
+    .eq('user_id', userId)
     .eq('summary_date', date)
     .maybeSingle();
   return data as DaySummary | null;
@@ -92,6 +95,7 @@ export async function getDaySummary(date: string): Promise<DaySummary | null> {
 // ── Get summaries for a date range ────────────────────────────
 
 export async function getDaySummariesRange(
+  userId: string,
   from: string,
   to: string
 ): Promise<DaySummary[]> {
@@ -99,6 +103,7 @@ export async function getDaySummariesRange(
   const { data, error } = await db
     .from('day_summary')
     .select('*')
+    .eq('user_id', userId)
     .gte('summary_date', from)
     .lte('summary_date', to)
     .order('summary_date');

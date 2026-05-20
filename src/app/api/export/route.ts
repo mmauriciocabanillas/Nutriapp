@@ -3,8 +3,11 @@ import { buildCSV, buildJSON, exportFilename, type ExportDaySummary } from "@/li
 import { getDaySummariesRange } from "@/db/queries/day-summary";
 import { getMealLogsByDate } from "@/db/queries/meal-logs";
 import { getTargetCalories } from "@/lib/profile-targets";
+import { getCurrentUser } from "@/lib/supabase/auth";
 
 export async function GET(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const params = req.nextUrl.searchParams;
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
@@ -14,12 +17,12 @@ export async function GET(req: NextRequest) {
   }
 
   const [summaries, goal] = await Promise.all([
-    getDaySummariesRange(from, to),
+    getDaySummariesRange(user.id, from, to),
     getTargetCalories(),
   ]);
   const days: ExportDaySummary[] = await Promise.all(
     summaries.map(async (summary) => {
-      const logs = await getMealLogsByDate(summary.summary_date);
+      const logs = await getMealLogsByDate(user.id, summary.summary_date);
       return {
         date: summary.summary_date,
         total_kcal: summary.total_kcal,

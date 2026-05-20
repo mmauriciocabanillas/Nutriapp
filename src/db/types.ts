@@ -30,7 +30,8 @@ export interface HealthFlags {
 
 /** Fila en Supabase: tabla user_profile */
 export interface UserProfileRow {
-  id: string;                   // UUID — siempre el mismo (un único usuario)
+  id: string;                   // UUID del registro de perfil
+  user_id: string;              // auth.users.id dueño del registro
   age: number;                  // años, 10–120
   sex: Sex;
   height_cm: number;            // almacenado siempre en cm
@@ -62,7 +63,8 @@ export interface UserProfile {
 
 /** Fila en Supabase: tabla user_settings */
 export interface UserSettingsRow {
-  id: string;                   // UUID — siempre el mismo
+  id: string;                   // UUID del registro de settings
+  user_id: string;              // auth.users.id dueño del registro
   weight_unit: WeightUnit;
   height_unit: HeightUnit;
   // Distribución de macros preferida (% de calorías totales)
@@ -178,10 +180,11 @@ export function rowToProfile(row: UserProfileRow): UserProfile {
 }
 
 export function profileToRow(
-  profile: Omit<UserProfile, "id"> & { id?: string }
+  profile: Omit<UserProfile, "id"> & { id?: string; user_id?: string }
 ): Omit<UserProfileRow, "created_at" | "updated_at"> {
   return {
-    id: profile.id ?? crypto.randomUUID(),
+    id: profile.id || crypto.randomUUID(),
+    user_id: profile.user_id ?? "",
     age: profile.age,
     sex: profile.sex,
     height_cm: profile.heightCm,
@@ -213,10 +216,11 @@ export function rowToSettings(row: UserSettingsRow): UserSettings {
 }
 
 export function settingsToRow(
-  settings: Omit<UserSettings, "id"> & { id?: string }
+  settings: Omit<UserSettings, "id"> & { id?: string; user_id?: string }
 ): Omit<UserSettingsRow, "created_at" | "updated_at"> {
   return {
-    id: settings.id ?? crypto.randomUUID(),
+    id: settings.id || crypto.randomUUID(),
+    user_id: settings.user_id ?? "",
     weight_unit: settings.weightUnit,
     height_unit: settings.heightUnit,
     protein_pct: settings.macroPct.protein,

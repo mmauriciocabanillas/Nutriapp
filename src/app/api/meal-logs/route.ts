@@ -3,17 +3,20 @@ import { NextRequest, NextResponse } from 'next/server';
 import { addMealLog, getMealLogsByDate } from '@/db/queries/meal-logs';
 import { computeAndSaveDaySummary } from '@/db/queries/day-summary';
 import { detectAndSaveHabits } from '@/db/queries/frequent-meals';
+import { getCurrentUser } from '@/lib/supabase/auth';
 import type { MealLogInsert } from '@/types/nutrition';
 
 // GET /api/meal-logs?date=YYYY-MM-DD
 export async function GET(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const date = req.nextUrl.searchParams.get('date');
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return NextResponse.json({ error: 'date param required (YYYY-MM-DD)' }, { status: 400 });
   }
 
   try {
-    const logs = await getMealLogsByDate(date);
+    const logs = await getMealLogsByDate(user.id, date);
     return NextResponse.json({ logs, date });
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Unknown error';
@@ -23,6 +26,8 @@ export async function GET(req: NextRequest) {
 
 // POST /api/meal-logs
 export async function POST(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   let body: MealLogInsert;
   try {
     body = await req.json();
@@ -46,12 +51,12 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const log = await addMealLog(body);
+    const log = await addMealLog(user.id, body);
 
     // Recompute day summary asynchronously (don't block response)
-    computeAndSaveDaySummary(meal_date).catch(console.error);
+    computeAndSaveDaySummary(user.id, meal_date).catch(console.error);
     // Re-detect habits in background
-    detectAndSaveHabits().catch(console.error);
+    detectAndSaveHabits(user.id).catch(console.error);
 
     return NextResponse.json(log, { status: 201 });
   } catch (err) {

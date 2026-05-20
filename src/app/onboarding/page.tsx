@@ -8,7 +8,6 @@ import { getSettings } from "@/db/queries/settings";
 import { computeTargets } from "@/lib/nutrition";
 import type { NutritionTargets, UserProfile, UserSettings } from "@/db/types";
 import { DEFAULT_SETTINGS } from "@/db/queries/settings";
-import { SETTINGS_ID } from "@/db/queries/settings";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -21,7 +20,7 @@ export default function OnboardingPage() {
     getSettings()
       .then(setSettings)
       .catch(() =>
-        setSettings({ id: SETTINGS_ID, ...DEFAULT_SETTINGS })
+        setSettings({ id: "", ...DEFAULT_SETTINGS })
       );
   }, []);
 
