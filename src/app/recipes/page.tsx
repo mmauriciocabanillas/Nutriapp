@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { RecipeBuilder } from '@/components/nutrition/RecipeBuilder';
 import { MEAL_TYPE_LABELS, type MealType, type Recipe } from '@/types/nutrition';
 
@@ -239,21 +240,34 @@ function AddRecipeToDiarySheet({ recipe, onClose }: { recipe: Recipe; onClose: (
     }
   }
 
-  return (
-    <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Agregar receta al diario">
-      <div className="sheet">
+  const modalRoot = typeof document !== 'undefined'
+    ? document.getElementById('app-modal-root')
+    : null;
+
+  if (!modalRoot) return null;
+
+  return createPortal(
+    <div
+      className="sheet-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Agregar receta al diario"
+      onClick={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div className="sheet" onClick={(event) => event.stopPropagation()}>
         <header>
           <div>
             <p>Agregar al diario</p>
             <h2>{recipe.name}</h2>
           </div>
-          <button onClick={onClose} aria-label="Cerrar">×</button>
+          <button type="button" onClick={onClose} aria-label="Cerrar">×</button>
         </header>
 
-        {loading ? (
-          <div className="sheet-state">Cargando receta...</div>
-        ) : (
-          <>
+        <div className="sheet-body">
+          {loading ? (
+            <div className="sheet-state">Cargando receta...</div>
+          ) : (
+            <>
             <section className="form-grid">
               <label>
                 Fecha
@@ -274,6 +288,7 @@ function AddRecipeToDiarySheet({ recipe, onClose }: { recipe: Recipe; onClose: (
               <div className="portion-options">
                 {PORTION_OPTIONS.map((value) => (
                   <button
+                    type="button"
                     key={value}
                     className={portionMultiplier === value ? 'active' : ''}
                     onClick={() => setPortionMultiplier(value)}
@@ -302,14 +317,15 @@ function AddRecipeToDiarySheet({ recipe, onClose }: { recipe: Recipe; onClose: (
                 </div>
               ))}
             </section>
-          </>
-        )}
+            </>
+          )}
 
-        {error && <p className="sheet-error">{error}</p>}
+          {error && <p className="sheet-error">{error}</p>}
+        </div>
 
         <footer>
-          <button className="secondary" onClick={onClose}>Cancelar</button>
-          <button className="primary" onClick={handleConfirm} disabled={loading || saving || grams <= 0}>
+          <button type="button" className="secondary" onClick={onClose}>Cancelar</button>
+          <button type="button" className="primary" onClick={handleConfirm} disabled={loading || saving || grams <= 0}>
             {saving ? 'Agregando...' : 'Confirmar'}
           </button>
         </footer>
@@ -317,23 +333,35 @@ function AddRecipeToDiarySheet({ recipe, onClose }: { recipe: Recipe; onClose: (
 
       <style jsx>{`
         .sheet-backdrop {
-          position: fixed;
+          position: absolute;
           inset: 0;
-          z-index: 80;
+          z-index: var(--z-modal);
           display: flex;
-          align-items: flex-end;
+          align-items: center;
           justify-content: center;
+          padding: 16px;
           background: rgba(17, 24, 39, 0.3);
+          pointer-events: auto;
         }
         .sheet {
+          display: flex;
+          flex-direction: column;
           width: min(100%, 430px);
-          max-height: 86vh;
-          overflow: auto;
-          border-radius: 24px 24px 0 0;
+          max-height: calc(100% - 32px);
+          overflow: hidden;
+          border-radius: 24px;
           background: var(--color-surface);
           padding: 18px;
           box-shadow: 0 -16px 40px rgba(15, 23, 42, 0.18);
+          pointer-events: auto;
         }
+        .sheet-body {
+          min-height: 0;
+          overflow-y: auto;
+          padding-right: 2px;
+          scrollbar-width: none;
+        }
+        .sheet-body::-webkit-scrollbar { display: none; }
         header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
         header p { margin: 0 0 4px; color: var(--color-primary-dark); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
         header h2 { margin: 0; font-size: 20px; }
@@ -377,12 +405,14 @@ function AddRecipeToDiarySheet({ recipe, onClose }: { recipe: Recipe; onClose: (
         .nutrition-preview strong { font-size: 15px; }
         .nutrition-preview span { font-size: 11px; color: var(--color-text-secondary); }
         .sheet-error { margin: 12px 0 0; border-radius: 14px; background: #fef2f2; color: #dc2626; padding: 10px 12px; font-size: 13px; }
-        footer { display: flex; gap: 10px; margin-top: 16px; }
+        footer { display: flex; flex-shrink: 0; gap: 10px; margin-top: 16px; }
         footer button { flex: 1; border: 0; border-radius: 999px; padding: 12px 14px; font-weight: 800; }
         footer .secondary { background: var(--color-surface-2); color: var(--color-text-primary); }
         footer .primary { background: var(--color-primary); color: #fff; }
         footer button:disabled { opacity: .55; }
       `}</style>
     </div>
+  ,
+    modalRoot
   );
 }

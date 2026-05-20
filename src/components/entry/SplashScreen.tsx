@@ -17,7 +17,10 @@ export function SplashScreen({ destination }: { destination: string }) {
   }, [destination, router]);
 
   return (
-    <div className="entry-screen entry-screen--splash">
+    <div
+      className="entry-screen entry-screen--splash"
+      style={{ minHeight: "100dvh", backgroundColor: "var(--color-primary)" }}
+    >
       <div className="splash-orbit">
         <div className="splash-mark">◉</div>
       </div>
