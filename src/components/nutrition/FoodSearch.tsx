@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { getFoodDisplayName } from '@/lib/nutrition/aliases';
+import { getFoodSourceLabel, hasCompleteSearchMacros } from '@/lib/nutrition/search-ranking';
 import type { FoodMaster } from '@/types/nutrition';
 
 interface FoodSearchProps {
@@ -25,6 +26,7 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
   const [error, setError] = useState('');
   const [warning, setWarning] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
+  const [isCanonicalResult, setIsCanonicalResult] = useState(false);
 
   const fetchResults = useCallback(
     debounce(async (q: string) => {
@@ -34,6 +36,7 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
         setOpen(false);
         setError('');
         setWarning('');
+        setIsCanonicalResult(false);
         setHasSearched(false);
         return;
       }
@@ -46,10 +49,12 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
         if (!res.ok) throw new Error(data.error ?? 'No se pudo buscar alimentos');
         setResults(data.foods ?? []);
         setWarning(data.warning ?? '');
+        setIsCanonicalResult(Boolean(data.canonical?.isCanonical));
         setHasSearched(true);
         setOpen(true);
       } catch (e) {
         setResults([]);
+        setIsCanonicalResult(false);
         setHasSearched(true);
         setOpen(false);
         setError(e instanceof Error ? e.message : 'No se pudo buscar alimentos');
@@ -113,7 +118,7 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
 
       {open && results.length > 0 && (
         <ul className="food-search__results" role="listbox">
-          {results.map((food) => (
+          {results.map((food, index) => (
             <li
               key={food.id}
               className="food-search__item"
@@ -126,6 +131,13 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
                 <span className="food-search__meta">
                   <span className="food-search__kcal">{Math.round(food.kcal)} kcal/100g</span>
                   <span>{food.protein_g.toFixed(1)}g proteína</span>
+                </span>
+                <span className="food-search__tags">
+                  {isCanonicalResult && <span className={index === 0 ? 'food-search__tag-recommended' : ''}>{index === 0 ? 'Recomendado' : 'Variante'}</span>}
+                  <span>{getFoodSourceLabel(food.source)}</span>
+                  <span>{food.source === 'OFF' ? 'Marca' : 'Generico'}</span>
+                  <span>Por 100 g</span>
+                  {!hasCompleteSearchMacros(food) && <span className="food-search__tag-warning">Macros incompletos</span>}
                 </span>
               </span>
               <span className="food-search__add">+</span>
@@ -201,6 +213,31 @@ export function FoodSearch({ onSelect, placeholder = 'Buscar alimento...' }: Foo
         .food-search__meta {
           display: flex; gap: 0.5rem; margin-top: 0.125rem;
           font-size: 0.75rem; color: var(--color-text-secondary);
+        }
+        .food-search__tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.25rem;
+          margin-top: 0.375rem;
+          font-size: 0.66rem;
+          color: var(--color-text-secondary);
+        }
+        .food-search__tags span {
+          border: 1px solid var(--color-surface-3);
+          border-radius: 9999px;
+          background: var(--color-surface-2);
+          padding: 0.12rem 0.42rem;
+        }
+        .food-search__tags .food-search__tag-warning {
+          border-color: #f59e0b;
+          color: #b45309;
+          background: #fffbeb;
+        }
+        .food-search__tags .food-search__tag-recommended {
+          border-color: var(--color-primary);
+          color: var(--color-primary-dark);
+          background: var(--color-primary-light);
+          font-weight: 700;
         }
         .food-search__kcal { font-weight: 600; color: var(--color-primary-dark); }
         .food-search__add {

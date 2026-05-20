@@ -23,12 +23,18 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
   const [mealType, setMealType] = useState<MealType>('breakfast');
   const [selectedFood, setSelectedFood] = useState<FoodMaster | null>(null);
   const [grams, setGrams] = useState('');
+  const [amountLabel, setAmountLabel] = useState('Gramos consumidos');
+  const [amountHelp, setAmountHelp] = useState('');
+  const [amountReadOnly, setAmountReadOnly] = useState(false);
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   function handleFoodSelect(food: FoodMaster) {
     setSelectedFood(food);
+    setAmountLabel('Gramos consumidos');
+    setAmountHelp('');
+    setAmountReadOnly(false);
     setStep('grams');
   }
 
@@ -42,6 +48,7 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
       carbs_g: number;
       fat_g: number;
       fiber_g: number;
+      consumption_label?: string;
     },
     amountG: number
   ) {
@@ -71,6 +78,11 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
       updated_at: '',
     });
     setGrams(String(amountG));
+    setAmountLabel('Cantidad desde etiqueta');
+    setAmountHelp(product.consumption_label
+      ? `${product.consumption_label}. Calculado segun la base nutricional del producto.`
+      : 'Calculado segun la base nutricional del producto.');
+    setAmountReadOnly(true);
     setStep('grams');
   }
 
@@ -171,7 +183,7 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
         {step === 'grams' && selectedFood && (
           <div className="step">
             <p className="step__food-name">{selectedFood.name}</p>
-            <label className="step__label" htmlFor="grams-input">Gramos consumidos</label>
+            <label className="step__label" htmlFor="grams-input">{amountLabel}</label>
             <input
               id="grams-input"
               className="grams-input"
@@ -181,9 +193,11 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
               step="1"
               value={grams}
               onChange={(e) => setGrams(e.target.value)}
+              readOnly={amountReadOnly}
               placeholder="ej. 150"
               autoFocus
             />
+            {amountHelp && <p className="amount-help">{amountHelp}</p>}
 
             {preview && (
               <div className="preview">
@@ -301,6 +315,8 @@ export function AddMealLogModal({ date, onSaved, onClose }: AddMealLogModalProps
           outline: none;
         }
         .grams-input:focus { border-color: var(--color-primary); }
+        .grams-input[readonly] { color: var(--color-text-secondary); }
+        .amount-help { margin: -0.5rem 0 0; color: var(--muted, #64748b); font-size: 0.75rem; line-height: 1.35; }
         .preview {
           display: grid; grid-template-columns: repeat(4, 1fr);
           gap: 0.5rem; padding: 1rem;

@@ -86,6 +86,8 @@ export function DayView({ date }: DayViewProps) {
     : 0;
   const dash = circ * (1 - progressRatio);
   const compliance = buildComplianceDay(date, summary, complianceTargets);
+  const hasMealLogs = logs.length > 0 || (summary?.log_count ?? 0) > 0;
+  const showEstimateWarning = hasMealLogs && Boolean(summary?.reliability && summary.reliability !== 'RELIABLE');
 
   const reliabilityColor: Record<string, string> = {
     RELIABLE: '#22c55e',
@@ -95,7 +97,12 @@ export function DayView({ date }: DayViewProps) {
 
   return (
     <div className="day-view">
-      {loading && <div className="skeleton-card" />}
+      {loading && (
+        <div className="diary-loading" aria-live="polite">
+          <span className="diary-loading__spinner" />
+          <span>Cargando diario...</span>
+        </div>
+      )}
 
       {error && <div className="state-card state-card--error">{error}</div>}
 
@@ -141,7 +148,7 @@ export function DayView({ date }: DayViewProps) {
           ))}
         </div>
 
-        {summary?.reliability && summary.reliability !== 'RELIABLE' && (
+        {showEstimateWarning && summary?.reliability && (
           <div
             className="reliability-badge"
             style={{
@@ -230,12 +237,23 @@ export function DayView({ date }: DayViewProps) {
           flex-direction: column;
           gap: 1rem;
         }
-        .skeleton-card {
-          height: 10rem;
-          border-radius: 1.25rem;
-          background: linear-gradient(90deg, var(--color-surface-2), var(--color-surface-3), var(--color-surface-2));
-          background-size: 200% 100%;
-          animation: shimmer 1.2s infinite;
+        .diary-loading {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          align-self: center;
+          min-height: 28px;
+          color: var(--color-text-secondary);
+          font-size: 12px;
+        }
+        .diary-loading__spinner {
+          width: 14px;
+          height: 14px;
+          border: 2px solid var(--color-primary);
+          border-top-color: transparent;
+          border-radius: 9999px;
+          animation: spin 0.7s linear infinite;
         }
         .state-card {
           padding: 0.875rem 1rem;
@@ -349,7 +367,7 @@ export function DayView({ date }: DayViewProps) {
           border-radius: 999px;
           background: rgba(66, 95, 78, 0.16);
         }
-        @keyframes shimmer { to { background-position: -200% 0; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
     </div>
   );

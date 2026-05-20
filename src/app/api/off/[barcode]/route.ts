@@ -1,97 +1,155 @@
 import { NextRequest, NextResponse } from "next/server";
 import { OFFClient } from "@/lib/off/client";
-import { getSupabase } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/auth";
+import {
+  ensureFoodsMasterForBarcodeProduct,
+  findBarcodeProduct,
+  normalizeCountryCode,
+  shouldUseCachedBarcodeProduct,
+  toBarcodeResponseProduct,
+  updateBarcodeProductCorrection,
+  upsertBarcodeProductFromOFF,
+} from "@/db/queries/barcode-products";
+
+function getCountry(req: NextRequest) {
+  return normalizeCountryCode(req.nextUrl.searchParams.get("country") ?? req.headers.get("x-nutriapp-country"));
+}
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: { barcode: string } }
 ) {
-  const db = getSupabase();
-  const { barcode } = params;
-  const { data: cached } = await db
-    .from("foods_master")
-    .select("*")
-    .eq("barcode", barcode)
-    .eq("source", "OFF")
-    .maybeSingle();
-
-  if (cached) {
-    return NextResponse.json({ product: toBarcodeProduct(cached), from_cache: true });
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  const product = await OFFClient.getByBarcode(barcode);
-  if (!product) {
-    return NextResponse.json({ error: "Producto no encontrado en Open Food Facts" }, { status: 404 });
+  const countryCode = getCountry(req);
+  const barcode = params.barcode.replace(/\D/g, "");
+  if (barcode.length < 8) {
+    return NextResponse.json({ error: "Codigo de barras invalido" }, { status: 400 });
   }
 
-  const row = {
-    external_id: product.barcode,
-    source: "OFF",
-    barcode: product.barcode,
-    name: product.name,
-    category: product.brand ?? null,
-    kcal: product.kcal,
-    protein_g: product.protein_g,
-    carbs_g: product.carbs_g,
-    fat_g: product.fat_g,
-    fiber_g: product.fiber_g,
-    sugar_g: product.sugar_g,
-    sodium_mg: product.sodium_mg,
-    calcium_mg: product.calcium_mg,
-    iron_mg: product.iron_mg,
-    potassium_mg: product.potassium_mg,
-    vitamin_d_mcg: product.vitamin_d_mcg,
-    off_raw: product.raw,
-  };
-  const { data, error } = await db
-    .from("foods_master")
-    .upsert(row, { onConflict: "external_id,source" })
-    .select()
-    .single();
+  try {
+    const cached = await findBarcodeProduct(barcode, countryCode);
+    if (cached && shouldUseCachedBarcodeProduct(cached)) {
+      const food = await ensureFoodsMasterForBarcodeProduct(cached);
+      return NextResponse.json({
+        product: toBarcodeResponseProduct(cached, food),
+        from_cache: true,
+        cache: "barcode_products",
+      });
+    }
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    let offProduct;
+    try {
+      offProduct = await OFFClient.getByBarcode(barcode);
+    } catch {
+      if (cached) {
+        const food = await ensureFoodsMasterForBarcodeProduct(cached);
+        return NextResponse.json({
+          product: toBarcodeResponseProduct(cached, food),
+          from_cache: true,
+          cache: "barcode_products",
+          warning: "No se pudo refrescar Open Food Facts; usando cache local",
+        });
+      }
+      return NextResponse.json({ error: "Error consultando Open Food Facts" }, { status: 502 });
+    }
+
+    if (!offProduct) {
+      if (cached) {
+        const food = await ensureFoodsMasterForBarcodeProduct(cached);
+        return NextResponse.json({
+          product: toBarcodeResponseProduct(cached, food),
+          from_cache: true,
+          cache: "barcode_products",
+        });
+      }
+      return NextResponse.json({ error: "Producto no encontrado en Open Food Facts" }, { status: 404 });
+    }
+
+    const barcodeProduct = await upsertBarcodeProductFromOFF(offProduct, user.id, countryCode);
+    const food = await ensureFoodsMasterForBarcodeProduct(barcodeProduct);
+    return NextResponse.json({
+      product: toBarcodeResponseProduct(barcodeProduct, food),
+      from_cache: false,
+      cache: "barcode_products",
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Error resolviendo producto barcode" },
+      { status: 500 }
+    );
   }
-  return NextResponse.json({ product: toBarcodeProduct(data), from_cache: false });
 }
 
 export async function POST(
   req: NextRequest,
   { params }: { params: { barcode: string } }
 ) {
-  const body = await req.json();
-  const db = getSupabase();
-  const updates = {
-    ...(body.name ? { name: body.name } : {}),
-    ...(body.kcal_per_100g !== undefined ? { kcal: body.kcal_per_100g } : {}),
-    ...(body.protein_g !== undefined ? { protein_g: body.protein_g } : {}),
-    ...(body.carbs_g !== undefined ? { carbs_g: body.carbs_g } : {}),
-    ...(body.fat_g !== undefined ? { fat_g: body.fat_g } : {}),
-    ...(body.fiber_g !== undefined ? { fiber_g: body.fiber_g } : {}),
-  };
-  const { data, error } = await db
-    .from("foods_master")
-    .update(updates)
-    .eq("barcode", params.barcode)
-    .eq("source", "OFF")
-    .select()
-    .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ product: toBarcodeProduct(data) });
-}
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
 
-function toBarcodeProduct(food: Record<string, any>) {
-  return {
-    id: food.id,
-    name: food.name,
-    brand: food.category ?? undefined,
-    barcode: food.barcode,
-    kcal_per_100g: food.kcal ?? 0,
-    protein_g: food.protein_g ?? 0,
-    carbs_g: food.carbs_g ?? 0,
-    fat_g: food.fat_g ?? 0,
-    fiber_g: food.fiber_g ?? 0,
-    confidence_level: food.kcal && food.protein_g && food.carbs_g && food.fat_g ? 3 : 1,
-    has_missing_macros: !(food.kcal && food.protein_g && food.carbs_g && food.fat_g),
-  };
+  const barcode = params.barcode.replace(/\D/g, "");
+  if (barcode.length < 8) {
+    return NextResponse.json({ error: "Codigo de barras invalido" }, { status: 400 });
+  }
+
+  const body = await req.json();
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Payload invalido" }, { status: 400 });
+  }
+
+  const allowedKeys = new Set([
+    "name",
+    "brand",
+    "country_code",
+    "product_category",
+    "nutrition_basis",
+    "serving_size_raw",
+    "serving_size_g",
+    "serving_size_ml",
+    "container_size_g",
+    "container_size_ml",
+    "servings_per_container",
+    "kcal",
+    "kj",
+    "kcal_per_100g",
+    "protein_g",
+    "carbs_g",
+    "fat_g",
+    "fiber_g",
+    "sugar_g",
+    "sodium_mg",
+    "salt_g",
+    "saturated_fat_g",
+    "trans_fat_g",
+  ]);
+  const unknownKeys = Object.keys(body).filter((key) => !allowedKeys.has(key));
+  if (unknownKeys.length > 0) {
+    return NextResponse.json({ error: "Payload de correccion invalido" }, { status: 400 });
+  }
+
+  if (typeof body.name !== "string" || !body.name.trim()) {
+    return NextResponse.json({ error: "Nombre del producto requerido" }, { status: 400 });
+  }
+
+  try {
+    const barcodeProduct = await updateBarcodeProductCorrection(
+      barcode,
+      body,
+      user.id,
+      getCountry(req)
+    );
+    const food = await ensureFoodsMasterForBarcodeProduct(barcodeProduct);
+    return NextResponse.json({ product: toBarcodeResponseProduct(barcodeProduct, food) });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Error guardando correccion" },
+      { status: 500 }
+    );
+  }
 }

@@ -7,7 +7,8 @@
 import { getSupabase } from '@/lib/supabase/server';
 import { searchFdcFoods, getFdcFoodDetail, FdcApiError } from '@/lib/fdc/client';
 import { normalizeSearchResult, normalizeFdcDetail } from '@/lib/fdc/normalize';
-import { resolveFoodSearchAlias, sortFoodResultsByRelevance } from '@/lib/nutrition/aliases';
+import { getFoodSearchFallbackQueries, resolveFoodSearchAlias, sortFoodResultsByRelevance } from '@/lib/nutrition/aliases';
+import { applyCanonicalFoodGrouping, type CanonicalSearchMeta } from '@/lib/nutrition/canonical-foods';
 import type { FoodMaster, FoodMasterInsert } from '@/types/nutrition';
 
 const FOOD_SEARCH_SELECT = [
@@ -36,6 +37,14 @@ const FOOD_SEARCH_SELECT = [
   'updated_at',
 ].join(',');
 
+function hasFdcResult(foods: FoodMaster[]): boolean {
+  return foods.some((food) => food.source === 'FDC');
+}
+
+function mergeFoodsBySourceId(foods: FoodMasterInsert[]): FoodMasterInsert[] {
+  return [...new Map(foods.map((food) => [`${food.source}:${food.external_id ?? food.name}`, food])).values()];
+}
+
 // ── Search (FDC → normalize → cache → return) ─────────────────
 
 export interface FoodSearchOptions {
@@ -52,6 +61,7 @@ export interface FoodSearchResult {
   canonicalQuery: string;
   source: 'local-cache' | 'fdc' | 'local-fallback';
   warning?: string;
+  canonical?: CanonicalSearchMeta;
 }
 
 export async function searchFoods(options: FoodSearchOptions): Promise<FoodMaster[]> {
@@ -62,6 +72,8 @@ export async function searchFoods(options: FoodSearchOptions): Promise<FoodMaste
 export async function searchFoodsWithMeta(options: FoodSearchOptions): Promise<FoodSearchResult> {
   const { query, localOnly = false, pageSize = 25, refresh = false } = options;
   const canonicalQuery = resolveFoodSearchAlias(query);
+  const fallbackQueries = getFoodSearchFallbackQueries(query);
+  const searchLimit = Math.min(Math.max(pageSize * 3, 25), 50);
   const db = getSupabase();
 
   // 1. Full-text search in local DB first
@@ -69,34 +81,68 @@ export async function searchFoodsWithMeta(options: FoodSearchOptions): Promise<F
     .from('foods_master')
     .select(FOOD_SEARCH_SELECT)
     .textSearch('name', canonicalQuery, { type: 'plain', config: 'english' })
-    .limit(pageSize);
+    .limit(searchLimit);
 
   if (localError) throw new Error(`Failed to search local foods: ${localError.message}`);
 
   const localFoods = (local ?? []) as unknown as FoodMaster[];
-  const sortedLocalFoods = sortFoodResultsByRelevance(localFoods, canonicalQuery);
+  const localFallbackFoods: FoodMaster[] = [];
 
-  if (localOnly || (sortedLocalFoods.length > 0 && !refresh)) {
+  for (const fallbackQuery of fallbackQueries) {
+    if (fallbackQuery === canonicalQuery) continue;
+    const { data: fallbackLocal, error: fallbackLocalError } = await db
+      .from('foods_master')
+      .select(FOOD_SEARCH_SELECT)
+      .textSearch('name', fallbackQuery, { type: 'plain', config: 'english' })
+      .limit(searchLimit);
+
+    if (fallbackLocalError) throw new Error(`Failed to search local food fallbacks: ${fallbackLocalError.message}`);
+    localFallbackFoods.push(...((fallbackLocal ?? []) as unknown as FoodMaster[]));
+  }
+
+  const sortedLocalFoodsRaw = sortFoodResultsByRelevance(
+    [...localFoods, ...localFallbackFoods],
+    canonicalQuery,
+    query
+  );
+  const groupedLocalFoods = applyCanonicalFoodGrouping(sortedLocalFoodsRaw, canonicalQuery, query);
+  const sortedLocalFoods = groupedLocalFoods.foods.slice(0, groupedLocalFoods.meta.isCanonical ? 5 : pageSize);
+
+  if (localOnly || (sortedLocalFoods.length > 0 && hasFdcResult(sortedLocalFoods) && !refresh)) {
     return {
       foods: sortedLocalFoods,
       canonicalQuery,
       source: 'local-cache',
+      canonical: groupedLocalFoods.meta,
     };
   }
 
   // 2. Fetch from FDC and cache
   try {
-    const fdcResponse = await searchFdcFoods({ query: canonicalQuery, pageSize });
+    const fdcQueries = [query, ...fallbackQueries].filter(
+      (item, index, items) => items.indexOf(item) === index
+    );
+    const fdcResponses = [];
+
+    for (const fdcQuery of fdcQueries) {
+      const fdcResponse = await searchFdcFoods({ query: fdcQuery, pageSize: searchLimit });
+      fdcResponses.push(...fdcResponse.foods);
+
+      if (fdcResponse.foods.length > 0 && fdcQueries.length === 1) break;
+    }
+
     const normalizedFoods = sortFoodResultsByRelevance(
-      fdcResponse.foods,
-      canonicalQuery
+      fdcResponses,
+      canonicalQuery,
+      query
     ).map(normalizeSearchResult);
+    const uniqueNormalizedFoods = mergeFoodsBySourceId(normalizedFoods);
 
     // Upsert all found foods into local cache
-    if (normalizedFoods.length > 0) {
+    if (uniqueNormalizedFoods.length > 0) {
       const { error: upsertError } = await db
         .from('foods_master')
-        .upsert(normalizedFoods, { onConflict: 'external_id,source', ignoreDuplicates: false });
+        .upsert(uniqueNormalizedFoods, { onConflict: 'external_id,source', ignoreDuplicates: false });
       if (upsertError) throw new Error(`Failed to cache FDC foods: ${upsertError.message}`);
     }
 
@@ -105,14 +151,34 @@ export async function searchFoodsWithMeta(options: FoodSearchOptions): Promise<F
       .from('foods_master')
       .select(FOOD_SEARCH_SELECT)
       .textSearch('name', canonicalQuery, { type: 'plain', config: 'english' })
-      .limit(pageSize);
+      .limit(searchLimit);
 
     if (refreshedError) throw new Error(`Failed to refresh food search: ${refreshedError.message}`);
+    const fdcExternalIds = uniqueNormalizedFoods
+      .map((food) => food.external_id)
+      .filter((id): id is string => Boolean(id));
+    const { data: fallbackCached, error: fallbackCachedError } = fdcExternalIds.length > 0
+      ? await db
+          .from('foods_master')
+          .select(FOOD_SEARCH_SELECT)
+          .eq('source', 'FDC')
+          .in('external_id', fdcExternalIds)
+      : { data: [], error: null };
+
+    if (fallbackCachedError) throw new Error(`Failed to load cached FDC fallbacks: ${fallbackCachedError.message}`);
+
+    const sortedRefreshedFoods = sortFoodResultsByRelevance(
+      [...((refreshed ?? []) as unknown as FoodMaster[]), ...((fallbackCached ?? []) as unknown as FoodMaster[])],
+      canonicalQuery,
+      query
+    );
+    const groupedRefreshedFoods = applyCanonicalFoodGrouping(sortedRefreshedFoods, canonicalQuery, query);
 
     return {
-      foods: sortFoodResultsByRelevance((refreshed ?? []) as unknown as FoodMaster[], canonicalQuery),
+      foods: groupedRefreshedFoods.foods.slice(0, groupedRefreshedFoods.meta.isCanonical ? 5 : pageSize),
       canonicalQuery,
       source: 'fdc',
+      canonical: groupedRefreshedFoods.meta,
     };
   } catch (err) {
     console.error(
@@ -130,6 +196,7 @@ export async function searchFoodsWithMeta(options: FoodSearchOptions): Promise<F
       canonicalQuery,
       source: 'local-fallback',
       warning,
+      canonical: groupedLocalFoods.meta,
     };
   }
 }

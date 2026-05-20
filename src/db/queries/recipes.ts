@@ -107,6 +107,7 @@ export async function getRecipe(userId: string, id: string): Promise<Recipe | nu
     `)
     .eq('id', id)
     .eq('user_id', userId)
+    .is('deleted_at', null)
     .maybeSingle();
 
   return data as Recipe | null;
@@ -120,6 +121,7 @@ export async function listRecipes(userId: string): Promise<Recipe[]> {
     .from('recipes')
     .select('id, name, servings, total_kcal, total_protein_g, total_carbs_g, total_fat_g, created_at, updated_at')
     .eq('user_id', userId)
+    .is('deleted_at', null)
     .order('name');
 
   if (error) throw new Error(`Failed to list recipes: ${error.message}`);
@@ -182,7 +184,28 @@ export async function updateRecipe(
 
 export async function deleteRecipe(userId: string, id: string): Promise<void> {
   const db = getSupabase();
-  // recipe_ingredients cascade deletes
+  const existing = await getRecipe(userId, id);
+  if (!existing) throw new Error('Recipe not found');
+
+  const { count, error: countError } = await db
+    .from('meal_logs')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .eq('recipe_id', id);
+
+  if (countError) throw new Error(countError.message);
+
+  if ((count ?? 0) > 0) {
+    const { error } = await db
+      .from('recipes')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', id)
+      .eq('user_id', userId);
+    if (error) throw new Error(error.message);
+    return;
+  }
+
+  // Unused recipes can be removed physically; recipe_ingredients cascade deletes.
   const { error } = await db.from('recipes').delete().eq('id', id).eq('user_id', userId);
   if (error) throw new Error(error.message);
 }

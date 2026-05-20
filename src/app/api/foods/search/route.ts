@@ -17,6 +17,7 @@ export async function GET(req: NextRequest) {
       foods: result.foods,
       count: result.foods.length,
       canonicalQuery: result.canonicalQuery,
+      canonical: result.canonical,
       source: result.source,
       warning: result.warning,
     });

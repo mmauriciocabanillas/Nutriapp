@@ -9,6 +9,9 @@
 //
 // Future path: if aliases move to a food_aliases table, load those rows before
 // this object and let DB aliases override code aliases.
+import { normalizeSearchText, rankAndDedupeFoodResults, scoreFoodResult } from './search-ranking';
+import { getCanonicalFoodDisplayName } from './canonical-foods';
+
 export const FOOD_ALIASES_ES_PE: Record<string, string> = {
   // Fruits
   palta: 'avocado',
@@ -33,14 +36,19 @@ export const FOOD_ALIASES_ES_PE: Record<string, string> = {
   fresas: 'strawberry',
   platano: 'banana',
   banana: 'banana',
+  'platano verde': 'plantain',
+  'platano bellaco': 'plantain',
+  'platano frito': 'fried plantains',
+  bellaco: 'plantain',
 
   // Tubers and starchy vegetables
   camote: 'sweet potato',
   batata: 'sweet potato',
-  yuca: 'cassava',
-  mandioca: 'cassava',
-  papa: 'potato',
+  yuca: 'cassava cooked',
+  mandioca: 'cassava cooked',
+  papa: 'potato boiled cooked',
   patata: 'potato',
+  'papa frita': 'french fried potatoes',
   olluco: 'ulluco',
   mashua: 'mashua',
 
@@ -48,18 +56,25 @@ export const FOOD_ALIASES_ES_PE: Record<string, string> = {
   choclo: 'corn',
   mote: 'hominy',
   maiz: 'corn',
+  'maiz dulce': 'corn',
   maize: 'corn',
   cancha: 'corn nuts',
   arroz: 'rice cooked',
+  'arroz integral': 'brown rice cooked',
+  'arroz crudo': 'rice raw',
+  pasta: 'pasta cooked',
+  fideos: 'pasta cooked',
   quinua: 'quinoa cooked',
   quinoa: 'quinoa cooked',
   avena: 'oats',
 
   // Legumes
-  frejol: 'bean',
-  frijol: 'bean',
-  frejoles: 'bean',
-  frijoles: 'bean',
+  frejol: 'beans mature seeds cooked',
+  frijol: 'beans mature seeds cooked',
+  frejoles: 'beans mature seeds cooked',
+  frijoles: 'beans mature seeds cooked',
+  menestras: 'beans mature seeds cooked',
+  menestra: 'beans mature seeds cooked',
   lenteja: 'lentils cooked',
   lentejas: 'lentils cooked',
   garbanzo: 'chickpeas cooked',
@@ -70,7 +85,7 @@ export const FOOD_ALIASES_ES_PE: Record<string, string> = {
   arvejas: 'peas cooked',
 
   // Proteins
-  pollo: 'chicken',
+  pollo: 'chicken breast cooked skinless',
   pechuga: 'chicken breast',
   'pechuga de pollo': 'chicken breast',
   res: 'beef',
@@ -83,14 +98,21 @@ export const FOOD_ALIASES_ES_PE: Record<string, string> = {
   bonito: 'bonito fish',
   jurel: 'mackerel',
   caballa: 'mackerel',
-  huevo: 'egg',
-  huevos: 'egg',
+  huevo: 'whole egg',
+  huevos: 'whole egg',
+  'huevo cocido': 'hard boiled egg',
+  'huevo sancochado': 'hard boiled egg',
+  'huevo duro': 'hard boiled egg',
+  'huevo frito': 'fried egg',
+  'clara de huevo': 'egg white',
+  'yema de huevo': 'egg yolk',
 
   // Dairy and basics
   'pan frances': 'french bread',
+  pan: 'bread',
   'pan de molde': 'white bread',
   'pan integral': 'whole wheat bread',
-  'queso fresco': 'queso fresco',
+  'queso fresco': 'fresh cheese',
   queso: 'cheese',
   leche: 'milk',
   'leche evaporada': 'evaporated milk',
@@ -99,15 +121,12 @@ export const FOOD_ALIASES_ES_PE: Record<string, string> = {
   mantequilla: 'butter',
   aceite: 'vegetable oil',
   'aceite de oliva': 'olive oil',
+  azucar: 'sugar',
+  sal: 'salt',
 };
 
 export function normalizeFoodSearchTerm(term: string): string {
-  return term
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\s+/g, ' ');
+  return normalizeSearchText(term);
 }
 
 export function resolveFoodSearchAlias(term: string): string {
@@ -115,39 +134,54 @@ export function resolveFoodSearchAlias(term: string): string {
   return FOOD_ALIASES_ES_PE[normalized] ?? normalized;
 }
 
-export function foodResultPriority(name: string, query: string): number {
-  const normalizedName = normalizeFoodSearchTerm(name);
-  const normalizedQuery = normalizeFoodSearchTerm(query);
+export function getFoodSearchFallbackQueries(term: string): string[] {
+  const normalized = normalizeFoodSearchTerm(term);
+  const canonical = resolveFoodSearchAlias(term);
 
-  if (normalizedName.includes('all commercial varieties')) return 0;
-  if (normalizedName === normalizedQuery) return 1;
-  if (normalizedName.startsWith(`${normalizedQuery}, raw`)) return 2;
-  if (normalizedName.startsWith(`${normalizedQuery}s, raw`)) return 2;
-  if (normalizedName.includes(`${normalizedQuery}, raw`)) return 3;
-  if (normalizedName.includes(`${normalizedQuery}s, raw`)) return 3;
-  if (normalizedName.includes(normalizedQuery)) return 4;
-  return 5;
+  if (!normalized.includes('huevo') && !normalized.includes('egg')) return [];
+  if (normalized.includes('clara') || canonical.includes('white')) return ['egg white', 'egg'];
+  if (normalized.includes('yema') || canonical.includes('yolk')) return ['egg yolk', 'egg'];
+  if (normalized.includes('frito') || canonical.includes('fried')) return ['fried egg', 'whole egg', 'egg'];
+  if (
+    normalized.includes('cocido') ||
+    normalized.includes('sancochado') ||
+    normalized.includes('duro') ||
+    canonical.includes('boiled')
+  ) {
+    return ['hard boiled egg', 'whole egg', 'egg'];
+  }
+
+  return ['whole egg', 'egg'];
 }
 
-export function sortFoodResultsByRelevance<T extends { name?: string; description?: string; kcal?: number }>(
+export function foodResultPriority(name: string, query: string): number {
+  return -scoreFoodResult({ name }, query);
+}
+
+export function sortFoodResultsByRelevance<T extends {
+  name?: string;
+  description?: string;
+  category?: string | null;
+  source?: string | null;
+  dataType?: string | null;
+  kcal?: number | null;
+  protein_g?: number | null;
+  carbs_g?: number | null;
+  fat_g?: number | null;
+  foodNutrients?: Array<{ nutrientId?: number; value?: number }>;
+}>(
   foods: T[],
-  query: string
+  query: string,
+  originalQuery = query
 ): T[] {
-  return [...foods].sort((a, b) => {
-    const nameA = a.name ?? a.description ?? '';
-    const nameB = b.name ?? b.description ?? '';
-    const priorityA = foodResultPriority(nameA, query);
-    const priorityB = foodResultPriority(nameB, query);
-    if (priorityA !== priorityB) return priorityA - priorityB;
-    const hasKcalA = (a.kcal ?? 0) > 0;
-    const hasKcalB = (b.kcal ?? 0) > 0;
-    if (hasKcalA !== hasKcalB) return hasKcalA ? -1 : 1;
-    return nameA.localeCompare(nameB);
-  });
+  return rankAndDedupeFoodResults(foods, query, originalQuery);
 }
 
 export function getFoodDisplayName(name: string): string {
   const normalized = normalizeFoodSearchTerm(name);
+  const canonicalDisplayName = getCanonicalFoodDisplayName(name);
+
+  if (canonicalDisplayName) return canonicalDisplayName;
 
   if (normalized === 'avocados, raw, all commercial varieties') {
     return 'Palta (promedio comercial)';
@@ -182,22 +216,36 @@ export function getFoodDisplayName(name: string): string {
   if (normalized.includes('bananas') || normalized.includes('banana')) {
     return 'Platano / banana';
   }
+  if (normalized.includes('plantains') || normalized.includes('plantain')) {
+    if (normalized.includes('fried')) return 'Platano frito';
+    if (normalized.includes('cooked')) return 'Platano verde / bellaco cocido';
+    return 'Platano verde / bellaco';
+  }
   if (normalized.includes('potatoes') || normalized.includes('potato')) {
     if (normalized.includes('baked')) return 'Papa al horno';
-    if (normalized.includes('boiled') || normalized.includes('cooked')) return 'Papa cocida';
+    if (normalized.includes('boiled') || normalized.includes('cooked')) return 'Papa sancochada';
     if (normalized.includes('raw')) return 'Papa cruda';
   }
   if (normalized.includes('cassava')) {
     return normalized.includes('cooked') ? 'Yuca cocida' : 'Yuca';
   }
+  if (normalized.includes('rice') && normalized.includes('white') && normalized.includes('cooked')) {
+    return 'Arroz blanco cocido';
+  }
   if (normalized.includes('rice') && normalized.includes('cooked')) {
     return 'Arroz cocido';
+  }
+  if (normalized.includes('rice') && normalized.includes('raw')) {
+    return 'Arroz crudo';
   }
   if (normalized.includes('quinoa') && normalized.includes('cooked')) {
     return 'Quinua cocida';
   }
+  if (normalized.includes('quinoa')) {
+    return 'Quinua';
+  }
   if (normalized.includes('lentils')) {
-    return 'Lentejas';
+    return normalized.includes('cooked') ? 'Lentejas cocidas' : 'Lentejas';
   }
   if (normalized.includes('chickpeas')) {
     return 'Garbanzo';
@@ -208,8 +256,53 @@ export function getFoodDisplayName(name: string): string {
   if (normalized.includes('french bread')) {
     return 'Pan frances';
   }
+  if (normalized.includes('white bread')) {
+    return 'Pan blanco';
+  }
+  if (normalized.includes('whole wheat bread')) {
+    return 'Pan integral';
+  }
+  if (normalized.includes('chicken breast') && normalized.includes('cooked') && normalized.includes('skinless')) {
+    return 'Pechuga de pollo cocida sin piel';
+  }
+  if (normalized.includes('chicken') && normalized.includes('cooked')) {
+    return 'Pollo cocido';
+  }
+  if (normalized.includes('chicken') && normalized.includes('raw')) {
+    return 'Pollo crudo';
+  }
+  if (normalized.includes('egg') && normalized.includes('hard boiled')) {
+    return 'Huevo sancochado';
+  }
+  if (normalized.includes('eggs') && normalized.includes('egg whole')) {
+    return 'Huevo entero';
+  }
+  if (normalized.includes('egg') && normalized.includes('whole') && normalized.includes('cooked')) {
+    return 'Huevo cocido';
+  }
+  if (normalized.includes('egg') && normalized.includes('fried')) {
+    return 'Huevo frito';
+  }
+  if (normalized.includes('egg') && normalized.includes('white')) {
+    return 'Clara de huevo';
+  }
+  if (normalized.includes('egg') && normalized.includes('yolk')) {
+    return 'Yema de huevo';
+  }
+  if (normalized.includes('egg') && normalized.includes('raw')) {
+    return 'Huevo crudo';
+  }
+  if (normalized.includes('rolled oats') || normalized.includes('oats')) {
+    return 'Avena en hojuelas';
+  }
+  if (normalized.includes('queso fresco') || normalized.includes('fresh cheese')) {
+    return 'Queso fresco';
+  }
   if (normalized.includes('evaporated milk')) {
     return 'Leche evaporada';
+  }
+  if (normalized.includes('milk') && normalized.includes('whole')) {
+    return 'Leche entera';
   }
   if (normalized.includes('yogurt') && normalized.includes('plain')) {
     return 'Yogurt natural';

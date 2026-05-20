@@ -84,7 +84,7 @@ export async function searchFdcFoods(
   const data = await res.json() as FdcSearchResponse;
   return {
     ...data,
-    foods: sortFoodResultsByRelevance(data.foods ?? [], canonicalQuery),
+    foods: sortFoodResultsByRelevance(data.foods ?? [], canonicalQuery, query),
   };
 }
 
