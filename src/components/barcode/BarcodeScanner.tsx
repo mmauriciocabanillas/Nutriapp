@@ -25,14 +25,22 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
   const [detected, setDetected] = useState('');
   const [torch, setTorch]     = useState(false);
   const streamRef  = useRef<MediaStream | null>(null);
+  const processingRef = useRef(false);
+  const lastDetectionRef = useRef<{ code: string; at: number } | null>(null);
+  const notifyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stopScanning = useCallback(() => {
+    if (notifyTimerRef.current) {
+      clearTimeout(notifyTimerRef.current);
+      notifyTimerRef.current = null;
+    }
     readerRef.current = null;
     streamRef.current?.getTracks().forEach(t => t.stop());
     streamRef.current = null;
   }, []);
 
   const startScanning = useCallback(async () => {
+    processingRef.current = false;
     setState('scanning');
     setErrorMsg('');
 
@@ -50,13 +58,24 @@ export default function BarcodeScanner({ onDetected, onClose }: BarcodeScannerPr
       readerRef.current = new BrowserMultiFormatReader();
       readerRef.current.decodeFromStream(stream, videoRef.current!, (result, err) => {
         if (result) {
-          const code = result.getText();
+          const code = result.getText().replace(/\D/g, '');
+          if (code.length < 8) return;
+          const now = Date.now();
+          const lastDetection = lastDetectionRef.current;
+          if (
+            processingRef.current ||
+            (lastDetection?.code === code && now - lastDetection.at < 5000)
+          ) {
+            return;
+          }
+          processingRef.current = true;
+          lastDetectionRef.current = { code, at: now };
           setDetected(code);
           setState('found');
           stopScanning();
           // Vibración háptica si disponible
           if ('vibrate' in navigator) navigator.vibrate(100);
-          setTimeout(() => onDetected(code), 400);
+          notifyTimerRef.current = setTimeout(() => onDetected(code), 400);
         }
         if (err && err.name !== 'NotFoundException') {
           console.warn('[BarcodeScanner]', err);

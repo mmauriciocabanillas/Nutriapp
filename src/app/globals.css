@@ -305,7 +305,7 @@
   .splash-mark {
     font-size: 44px;
     line-height: 1;
-    margin-bottom: 16px;
+    margin-bottom: 0;
     animation: splash-pop 650ms ease both;
   }
 

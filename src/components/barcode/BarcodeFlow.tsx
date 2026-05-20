@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
   PRODUCT_CATEGORIES,
@@ -120,9 +120,24 @@ export default function BarcodeFlow({ onConfirm }: BarcodeFlowProps) {
   const [consumeMode, setConsumeMode] = useState<ConsumeMode>('amount');
   const [showManual, setShowManual] = useState(false);
   const [manualForm, setManualForm] = useState<ManualForm>(EMPTY_FORM);
+  const activeLookupRef = useRef<string | null>(null);
+
+  function startNewScan() {
+    activeLookupRef.current = null;
+    setShowScanner(true);
+    setError('');
+    setManualError('');
+    setProduct(null);
+    setShowManual(false);
+  }
 
   async function handleDetected(barcode: string) {
     const cleanBarcode = barcode.replace(/\D/g, '');
+    if (!cleanBarcode || activeLookupRef.current === cleanBarcode || product?.barcode === cleanBarcode) {
+      setShowScanner(false);
+      return;
+    }
+    activeLookupRef.current = cleanBarcode;
     setScannedBarcode(cleanBarcode);
     setShowScanner(false);
     setLoading(true);
@@ -156,6 +171,7 @@ export default function BarcodeFlow({ onConfirm }: BarcodeFlowProps) {
     } catch {
       setError('Error de red al consultar Open Food Facts');
     } finally {
+      activeLookupRef.current = null;
       setLoading(false);
     }
   }
@@ -228,9 +244,9 @@ export default function BarcodeFlow({ onConfirm }: BarcodeFlowProps) {
 
   return (
     <section className="barcode-flow">
-      <button className="scan-trigger" onClick={() => { setShowScanner(true); setError(''); setProduct(null); setShowManual(false); }}>
+      <button className="scan-trigger" onClick={startNewScan}>
         <span>+</span>
-        Escanear producto
+        {product ? 'Escanear otro producto' : 'Escanear producto'}
       </button>
 
       {showScanner && <BarcodeScanner onDetected={handleDetected} onClose={() => setShowScanner(false)} />}
